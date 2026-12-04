@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codex</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <!-- ============ ICON RAIL (64px, per user screenshot 2026-12-04 22:20) ============ -->
+  <nav id="iconRail" aria-label="App">
+    <div class="rail-top">
+      <button class="rail-btn" id="collapseBtn" data-i18n-title="misc.collapseSidebar" title="Collapse sidebar">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 4v16" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+      <button class="rail-btn rail-home active" id="railHome" data-i18n-title="rail.home" title="Home">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.8 3 10.2V20a1 1 0 0 0 1 1h5v-6h6v6h5a1 1 0 0 0 1-1v-9.8L12 2.8Z" fill="currentColor"/></svg>
+      </button>
+      <button class="rail-btn" id="railFiles" data-i18n-title="rail.files" title="Files">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5v-3A2.5 2.5 0 0 0 13 3H6a2.5 2.5 0 0 0-2.5 2.5v7A2.5 2.5 0 0 0 6 15h2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+      <button class="rail-btn" id="railCalendar" data-i18n-title="nav.scheduled" title="Scheduled">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 15.5l2 2 4-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="rail-btn" id="railExplore" data-i18n-title="nav.explore" title="Explore">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="rail-btn" id="railMore" data-i18n-title="more.title" title="More">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <div class="rail-sep" aria-hidden="true"></div>
+    <button class="rail-btn" id="railImages" data-i18n-title="rail.images" title="Images">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M3.5 17.5 10 12l3.5 3 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn" id="railDots" data-i18n-title="nav.dots" title="Dots">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="40 14" stroke-linecap="round" transform="rotate(45 12 12)"/><path d="M12 8.5 15.5 12 12 15.5 8.5 12 12 8.5Z" fill="currentColor"/></svg>
+    </button>
+    <button class="rail-avatar" id="railAvatar" title="Ouyang Mingri">SH</button>
+  </nav>
+
+  <!-- ============ LEFT SIDEBAR ============ -->
+  <!-- ============ LEFT SIDEBAR (per user screenshot 2026-12-04 22:20) ============ -->
+  <aside id="sidebar">
+    <div class="side-head-new">
+      <button class="product-switch" id="productSwitcher" data-i18n-title="side.switchApp" title="Switch app">
+        <span id="productName">Codex</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="side-head-icons">
+        <button class="icon-btn" id="sideFilterBtn" data-i18n-title="side.filter" title="Filter">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </button>
+        <button class="icon-btn" id="sideSearchBtn" data-i18n-title="side.search" title="Search">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </span>
+    </div>
+    <div class="side-search-row hidden" id="sideSearchRow">
+      <div class="side-search">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="threadSearch" type="text" placeholder="Search" data-i18n-placeholder="search.placeholder" autocomplete="off">
+      </div>
+    </div>
+
+    <!-- ======= Codex sidebar (matches the 2026-12-04 user screenshot) ======= -->
+    <div id="sideCodex" class="side-body">
+      <nav class="side-nav">
+        <button class="nav-item sb-row" id="navNewCodex">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span data-i18n="nav.newChat">New chat</span>
+        </button>
+        <button class="nav-item sb-row" id="navDot">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3a7 7 0 0 0-7 7v9.2l2.4-1.9 2.3 1.9 2.3-1.9 2.3 1.9 2.3-1.9 2.4 1.9V10a7 7 0 0 0-7-7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9.4" cy="10.5" r="1.2" fill="currentColor"/><circle cx="14.6" cy="10.5" r="1.2" fill="currentColor"/></svg>
+          <span data-i18n="nav.dots">Dot</span>
+        </button>
+      </nav>
+
+      <div class="side-section">
+        <div class="side-label" data-i18n="sec.pinned">Pinned</div>
+        <button class="nav-item sb-row sb-thread" data-thread="pin-migrate" data-title="*迁移脚本">
+          <span class="sb-dot" aria-hidden="true"></span><span class="t-title">*迁移脚本</span>
+        </button>
+        <button class="nav-item sb-row sb-thread" data-thread="pin-anomaly" data-title="异常比对">
+          <span class="sb-dot" aria-hidden="true"></span><span class="t-title">异常比对</span>
+        </button>
+        <button class="nav-item sb-row sb-thread" data-thread="pin-expiry" data-title="那首页那个「近30过期」和「月度计划完成情况」">
+          <span class="sb-dot" aria-hidden="true"></span><span class="t-title">那首页那个「近30过期」和「月度计划完成情况」</span>
+        </button>
+        <div class="sb-group">
+          <button class="nav-item sb-row sb-folder" data-folder-toggle="mlms" data-title="mlms">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span class="t-title">mlms</span>
+          </button>
+          <div class="sb-children hidden" data-children="mlms" data-collapsed="true">
+            <div class="sb-empty" data-i18n="side.emptyFolder">No threads in this folder yet</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-label" data-i18n="sec.projects">Projects</div>
+        <div class="sb-group open">
+          <button class="nav-item sb-row sb-folder" data-folder-toggle="vibekanban" data-title="vibekanban研究">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span class="t-title">vibekanban研究</span>
+          </button>
+          <div class="sb-children" data-children="vibekanban" data-collapsed="false">
+            <button class="nav-item sb-row sb-child sb-thread active" data-thread="vk-report" data-title="调研一下 github 上的 codex，输出一个报告">
+              <span class="t-title">调研一下 github 上的 codex，输出一个报告</span><span class="sb-dot" aria-hidden="true"></span>
+            </button>
+            <button class="nav-item sb-row sb-child sb-thread" data-thread="vk-memory" data-title="codex 中的记忆是怎么存的？">
+              <span class="t-title">codex 中的记忆是怎么存的？</span>
+            </button>
+            <button class="nav-item sb-row sb-child sb-thread" data-thread="vk-compare" data-title="比对一下现在的 workbench 和 vibe-kanban 的区别">
+              <span class="t-title">比对一下现在的 workbench 和 vibe-kanban 的区别</span>
+            </button>
+            <button class="nav-item sb-row sb-child sb-thread" data-thread="vk-read" data-title="先阅读 vibe-kanban 的研究报告，看看是否需要调整">
+              <span class="t-title">先阅读 vibe-kanban 的研究报告，看看是否需要调整</span>
+            </button>
+          </div>
+        </div>
+        <div class="sb-group">
+          <button class="nav-item sb-row sb-folder" data-folder-toggle="osqc" data-title="osqc">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span class="t-title">osqc</span>
+          </button>
+          <div class="sb-children hidden" data-children="osqc" data-collapsed="true">
+            <div class="sb-empty" data-i18n="side.emptyFolder">No threads in this folder yet</div>
+          </div>
+        </div>
+        <div class="sb-group">
+          <button class="nav-item sb-row sb-folder" data-folder-toggle="yageer-boot" data-title="yageer-boot">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span class="t-title">yageer-boot</span>
+          </button>
+          <div class="sb-children hidden" data-children="yageer-boot" data-collapsed="true">
+            <div class="sb-empty" data-i18n="side.emptyFolder">No threads in this folder yet</div>
+          </div>
+        </div>
+        <div class="sb-group">
+          <button class="nav-item sb-row sb-folder" data-folder-toggle="head-swap" data-title="head-swap">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span class="t-title">head-swap</span>
+          </button>
+          <div class="sb-children hidden" data-children="head-swap" data-collapsed="true">
+            <div class="sb-empty" data-i18n="side.emptyFolder">No threads in this folder yet</div>
+          </div>
+        </div>
+        <div class="sb-group">
+          <button class="nav-item sb-row sb-folder" data-folder-toggle="fclover_v2" data-title="fclover_v2">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span class="t-title">fclover_v2</span>
+          </button>
+          <div class="sb-children hidden" data-children="fclover_v2" data-collapsed="true">
+            <div class="sb-empty" data-i18n="side.emptyFolder">No threads in this folder yet</div>
+          </div>
+        </div>
+        <div class="sb-group">
+          <button class="nav-item sb-row sb-folder" data-folder-toggle="head-swap-2" data-title="head-swap">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span class="t-title">head-swap</span>
+          </button>
+          <div class="sb-children hidden" data-children="head-swap-2" data-collapsed="true">
+            <div class="sb-empty" data-i18n="side.emptyFolder">No threads in this folder yet</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <button class="nav-item sb-row sb-recent" id="recentToggle">
+          <span data-i18n="sec.recents">Recents</span><span class="sb-caret" aria-hidden="true">›</span><span class="sb-spacer"></span><span class="sb-dot" aria-hidden="true"></span>
+        </button>
+        <ul class="sb-list hidden" id="recentList"></ul>
+      </div>
+    </div>
+
+    <!-- ======= ChatGPT sidebar ======= -->
+    <div id="sideChatGPT" class="side-body hidden">
+      <nav class="side-nav">
+        <button class="nav-item sb-row" id="navNewChat">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span data-i18n="nav.newChat">New chat</span>
+        </button>
+        <button class="nav-item sb-row" id="navNewWork">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span data-i18n="nav.newWork">New work</span>
+          <span class="nav-tag" data-i18n="mode.work">Work</span>
+        </button>
+      </nav>
+
+      <div class="side-section grow">
+        <div class="side-label" data-i18n="sec.recents">Recents</div>
+        <ul id="chatRecentList" class="thread-list sb-list"></ul>
+      </div>
+
+      <div class="side-section">
+        <div class="side-label-row">
+          <span class="side-label" data-i18n="sec.projects">Projects</span>
+          <span class="label-actions">
+            <button class="icon-btn" id="projectsToggle" title="Collapse">▾</button>
+            <button class="icon-btn" id="projectsMoreBtn" data-i18n-title="more.title" title="More">…</button>
+            <button class="icon-btn" id="projectsNewBtn" title="New">+</button>
+          </span>
+        </div>
+        <ul class="project-list" id="chatProjects">
+          <li class="project" data-project="Q4 AI research"><span class="folder">▸</span> Q4 AI research <span class="branch">12 files</span></li>
+          <li class="project" data-project="Personal finance"><span class="folder">▸</span> Personal finance <span class="branch">8 files</span></li>
+          <li class="project" data-project="Home renovation"><span class="folder">▸</span> Home renovation <span class="branch">5 files</span></li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ CENTRE ============ -->
+  <main id="centre">
+
+    <!-- ===== Chat view (ChatGPT · Chat) ===== -->
+    <section id="viewChat" class="centre-view">
+      <header class="view-head">
+        <div class="head-left">
+          <div class="thread-title">gpt-6-sol-wm vs gpt-6-astra — coding agents</div>
+          <div class="crumbs">Chat · gpt-6-sol-wm</div>
+        </div>
+        <div class="head-right">
+          <span class="nav-history">
+            <button class="icon-btn nav-hist" data-nav="back" data-i18n-title="misc.navBack" title="Back"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="icon-btn nav-hist" data-nav="forward" data-i18n-title="misc.navForward" title="Forward"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </span>
+          <div class="mode-seg" id="chatWorkSeg" role="tablist" aria-label="Chat or Work">
+            <button class="mode-btn active" data-cw="chat" data-i18n="mode.chat">Chat</button>
+            <button class="mode-btn" data-cw="work" data-i18n="mode.work">Work</button>
+          </div>
+          <button class="icon-btn" data-i18n-title="misc.share" title="Share">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+        </div>
+      </header>
+      <div id="chatBody" class="scroll view-body"></div>
+      <div class="composer-wrap">
+        <div class="composer-box">
+          <textarea id="chatInput" rows="2" placeholder="Ask anything…" data-i18n-placeholder="comp.askAnything"></textarea>
+          <div class="composer-bar">
+            <div class="composer-tools">
+              <button class="tool-btn" data-i18n-title="comp.attachFile" title="Attach file" data-chat-tool="attach">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 11.5 13.5 18a5 5 0 0 1-7-7L16 1.5a3.5 3.5 0 0 1 5 5L11.5 16a2 2 0 0 1-3-3L17 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="tool-btn" data-i18n-title="comp.createImage" title="Create image (Images 2.6)" data-chat-tool="image">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M3.5 17.5 10 12l3.5 3 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="tool-btn" data-i18n-title="comp.voice" title="Voice" data-chat-tool="voice">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <button class="chip chip-btn" id="deepResearchBtn" data-i18n="comp.deepResearch" data-i18n-title="comp.deepResearch" title="Deep Research">Deep Research</button>
+            </div>
+            <div class="composer-controls">
+              <button class="model-trigger" id="chatModeTrigger" data-i18n-title="mode.chat" title="Chat"><span id="chatModeTriggerLabel">Chat</span><span> ▾</span></button>
+              <div class="picker-wrap">
+                <select id="chatModelSelect" data-i18n-title="sel.modelNote" title="Model">
+                  <option selected>gpt-6-sol-wm</option>
+                  <option>gpt-6-astra</option>
+                  <option>gpt-5.6-sol</option>
+                  <option>gpt-5.6-terra</option>
+                </select>
+                <svg class="picker-chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <button id="chatSendBtn" class="send-btn" data-i18n-title="comp.send" title="Send">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="composer-hint" data-i18n="comp.hintChat">gpt-6-sol-wm · Instant chats don’t count toward your shared quota</div>
+      </div>
+    </section>
+
+    <!-- ===== Work view (ChatGPT · Work) ===== -->
+    <section id="viewWork" class="centre-view hidden">
+      <header class="view-head">
+        <div class="head-left">
+          <div class="thread-title">AI coding assistants — Q4 research brief</div>
+          <div class="crumbs">Work · gpt-6-astra · 4 deliverables</div>
+        </div>
+        <div class="head-right">
+          <span class="nav-history">
+            <button class="icon-btn nav-hist" data-nav="back" data-i18n-title="misc.navBack" title="Back"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="icon-btn nav-hist" data-nav="forward" data-i18n-title="misc.navForward" title="Forward"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </span>
+          <div class="mode-seg" id="workChatSeg" role="tablist" aria-label="Chat or Work">
+            <button class="mode-btn" data-cw="chat" data-i18n="mode.chat">Chat</button>
+            <button class="mode-btn active" data-cw="work" data-i18n="mode.work">Work</button>
+          </div>
+          <button class="tool-btn" id="browserBtn" data-i18n-title="misc.openBrowser" title="Open built-in browser">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.8 2.6 4 5.7 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.7-4-9s1.2-6.4 4-9Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+        </div>
+      </header>
+      <div id="workBody" class="scroll view-body"></div>
+      <div class="composer-wrap">
+        <div class="composer-box">
+          <textarea id="workInput" rows="2" placeholder="Keep researching, or ask Work to revise a deliverable…" data-i18n-placeholder="comp.keepResearching"></textarea>
+          <div class="composer-bar">
+            <div class="composer-tools">
+              <button class="tool-btn" data-i18n-title="comp.attachFile" title="Attach local file">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 11.5 13.5 18a5 5 0 0 1-7-7L16 1.5a3.5 3.5 0 0 1 5 5L11.5 16a2 2 0 0 1-3-3L17 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="tool-btn" data-i18n-title="misc.useDesktopApps" title="Use desktop apps">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              </button>
+            </div>
+            <div class="composer-controls">
+              <button class="model-trigger" id="workModeTrigger" data-i18n-title="mode.work" title="Work"><span id="workModeTriggerLabel">Work</span><span> ▾</span></button>
+              <div class="picker-wrap">
+                <select id="workModelSelect" data-i18n-title="sel.modelNote" title="Model">
+                  <option selected>gpt-6-astra</option>
+                  <option>gpt-6-sol-wm</option>
+                  <option>gpt-5.6-sol</option>
+                  <option>gpt-5.6-terra</option>
+                </select>
+                <svg class="picker-chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <button id="workSendBtn" class="send-btn" data-i18n-title="comp.send" title="Send">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="composer-hint" data-i18n="comp.hintWork">Work uses local files and desktop apps only with your permission</div>
+      </div>
+    </section>
+
+    <!-- ===== Codex view ===== -->
+    <section id="viewCodex" class="centre-view hidden">
+      <header id="threadHead">
+        <div class="head-left">
+          <div class="thread-title" id="threadTitle">Add rate limiting to /api/chat</div>
+          <div class="crumbs"><span id="crumbProject">codex-ui</span><span class="crumb-sep">/</span><span id="crumbBranch">feat/rate-limit</span></div>
+        </div>
+        <div class="head-right">
+          <span class="nav-history">
+            <button class="icon-btn nav-hist" data-nav="back" data-i18n-title="misc.navBack" title="Back"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="icon-btn nav-hist" data-nav="forward" data-i18n-title="misc.navForward" title="Forward"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </span>
+          <div class="picker-wrap repo-picker">
+            <select id="repoSelect" data-i18n-title="sel.repo" title="Repository">
+              <option value="codex-ui" selected>codex-ui</option>
+              <option value="api-server">api-server</option>
+              <option value="mygo-replica">mygo-replica</option>
+            </select>
+            <svg class="picker-chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="mode-seg" id="modeSeg" role="tablist" aria-label="Execution mode">
+            <button class="mode-btn active" data-mode="Local" data-i18n="mode.local">Local</button>
+            <button class="mode-btn" data-mode="Worktree" data-i18n="mode.worktree">Worktree</button>
+            <button class="mode-btn" data-mode="Cloud" data-i18n="mode.cloud">Cloud</button>
+          </div>
+          <span class="status-pill running" id="headStatus"><span class="pulse-dot"></span>Running</span>
+          <button class="icon-btn" id="panelToggle" data-i18n-title="misc.togglePanel" title="Toggle review panel">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 4v16" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- New-thread empty state -->
+      <div id="emptyState" class="scroll hidden">
+        <div class="empty-inner">
+          <svg class="empty-mark" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 2.5 21 12l-9 9.5L3 12l9-9.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 7.5 16.5 12 12 16.5 7.5 12 12 7.5Z" fill="currentColor"/></svg>
+          <h1 data-i18n="empty.title">What should we build?</h1>
+          <p class="empty-sub" data-i18n="empty.sub">Pick a starting point, or just describe what you want in the box below.</p>
+          <div class="suggest-grid">
+            <button class="suggest-card" data-prompt="Explore the codex-ui codebase and explain how the thread view, diff panel and composer fit together.">
+              <span class="suggest-title" data-i18n="empty.tile1t">Explore and understand code</span>
+              <span class="suggest-desc" data-i18n="empty.tile1d">Get a guided tour of an unfamiliar codebase.</span>
+            </button>
+            <button class="suggest-card" data-prompt="Build a new feature: add a dark-mode toggle to the settings page, with tests.">
+              <span class="suggest-title" data-i18n="empty.tile2t">Build a new feature, app, or tool</span>
+              <span class="suggest-desc" data-i18n="empty.tile2d">From an idea to working, tested code.</span>
+            </button>
+            <button class="suggest-card" data-prompt="Review the open pull request and suggest changes, focusing on correctness and edge cases.">
+              <span class="suggest-title" data-i18n="empty.tile3t">Review code and suggest changes</span>
+              <span class="suggest-desc" data-i18n="empty.tile3d">A second pair of eyes on your diff.</span>
+            </button>
+            <button class="suggest-card" data-prompt="Fix the failing tests in CI and explain the root cause.">
+              <span class="suggest-title" data-i18n="empty.tile4t">Fix issues and failures</span>
+              <span class="suggest-desc" data-i18n="empty.tile4d">Find the failure, fix it, prove it.</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="threadBody" class="scroll"></div>
+
+      <div id="composer">
+        <div class="composer-box">
+          <textarea id="composerInput" rows="2" placeholder="Ask Codex to do anything…" data-i18n-placeholder="comp.askCodex"></textarea>
+          <div class="composer-bar">
+            <div class="composer-tools">
+              <button class="tool-btn" data-i18n-title="comp.attachFile" title="Attach file">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 11.5 13.5 18a5 5 0 0 1-7-7L16 1.5a3.5 3.5 0 0 1 5 5L11.5 16a2 2 0 0 1-3-3L17 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="tool-btn" data-i18n-title="comp.addImage" title="Add image">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M3.5 17.5 10 12l3.5 3 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="tool-btn" data-i18n-title="comp.dictate" title="Dictate (Ctrl+M)">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <div class="composer-controls">
+              <div class="picker-wrap">
+                <select id="modelSelect" data-i18n-title="sel.modelNote" title="Model">
+                  <option selected>gpt-6-sol-wm</option>
+                  <option>gpt-6-astra</option>
+                  <option>gpt-5.6-sol</option>
+                  <option>gpt-5.6-terra</option>
+                </select>
+                <svg class="picker-chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="picker-wrap">
+                <select id="effortSelect" data-i18n-title="sel.effort" title="Reasoning effort">
+                  <option>Low</option>
+                  <option selected>Medium</option>
+                  <option>High</option>
+                  <option>Max</option>
+                </select>
+                <svg class="picker-chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="picker-wrap">
+                <select id="sandboxSelect" data-i18n-title="sel.sandbox" title="Sandbox">
+                  <option>Read-only</option>
+                  <option selected>Workspace write</option>
+                  <option>Full access</option>
+                </select>
+                <svg class="picker-chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <button id="sendBtn" class="send-btn" data-i18n-title="comp.send" title="Send">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="context-chips">
+          <span class="chip"><span class="chip-dot"></span><span id="chipProject">codex-ui</span></span>
+          <span class="chip" id="chipMode">Local</span>
+          <span class="chip" id="chipBranch">feat/rate-limit</span>
+          <span class="chip" id="chipSandbox">Full access</span>
+          <span class="chip" id="chipModel">gpt-6-sol-wm · Medium</span>
+          <button class="chip chip-btn" id="approveToggle" data-i18n="comp.approveForMe" data-i18n-title="comp.approveForMe" title="Approve for me">Approve for me</button>
+        </div>
+        <div class="composer-hint" data-i18n="comp.hintCodex">Enter to send · Shift+Enter for a new line · Esc to stop · ⌘K to search</div>
+      </div>
+    </section>
+
+    <!-- ===== Generic simple view (Space / Finances / Dots / Scheduled / Sites / Plugins) ===== -->
+    <section id="viewSimple" class="centre-view hidden">
+      <header class="view-head">
+        <div class="head-left">
+          <div class="thread-title" id="simpleTitle">Space</div>
+          <div class="crumbs" id="simpleCrumb"></div>
+        </div>
+        <div class="head-right">
+          <span class="nav-history">
+            <button class="icon-btn nav-hist" data-nav="back" data-i18n-title="misc.navBack" title="Back"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="icon-btn nav-hist" data-nav="forward" data-i18n-title="misc.navForward" title="Forward"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </span>
+        </div>
+      </header>
+      <div id="simpleBody" class="scroll view-body"></div>
+    </section>
+  </main>
+
+  <!-- ============ RIGHT PANEL (Codex only) ============ -->
+  <aside id="rightPanel">
+    <div class="panel-tabs">
+      <button class="panel-tab active" data-panel="diff" data-i18n="panel.diff">Diff</button>
+      <button class="panel-tab" data-panel="terminal" data-i18n="panel.terminal">Terminal</button>
+      <button class="panel-tab" data-panel="review" data-i18n="panel.review">Review</button>
+      <button class="panel-tab" data-panel="pr" data-i18n="panel.pr">PR review</button>
+      <button class="icon-btn panel-close" id="panelClose" data-i18n-title="misc.closePanel" title="Close panel">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="panel-subtabs" id="diffSubtabs">
+      <button class="subtab active" data-scope="unstaged" data-i18n="panel.unstaged">Unstaged</button>
+      <button class="subtab" data-scope="staged" data-i18n="panel.staged">Staged</button>
+      <span class="subtab-note" id="diffCount">3 files changed</span>
+    </div>
+    <div id="panel-diff" class="panel-body scroll"></div>
+    <div id="panel-terminal" class="panel-body scroll hidden"></div>
+    <div id="panel-review" class="panel-body scroll hidden"></div>
+    <div id="panel-pr" class="panel-body scroll hidden"></div>
+    <div class="panel-foot" id="panelFoot">
+      <span id="footChanges">+101 −1</span>
+      <span class="foot-sep">·</span>
+      <span id="footModel">gpt-6-sol-wm</span>
+    </div>
+  </aside>
+</div>
+<div id="statusBar">
+  <span class="status-item"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 8.4v7.2M8.2 7l7.4.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="statusBranch">feat/rate-limit</span></span>
+  <span class="status-sep">·</span><span id="statusMode">Local</span>
+  <span class="status-sep">·</span><span data-i18n="status.sandbox">Sandbox: Workspace write</span>
+  <span class="status-sep">·</span><span id="statusTokens">12,480 tokens</span>
+  <span class="status-sep">·</span><span id="statusQuota" data-i18n="status.sharedQuota">Shared usage · ChatGPT + Codex share one quota · Instant chats don’t count</span>
+  <span class="mock-note" data-i18n="misc.mockNote">UI-only mock — no backend, no network</span>
+</div>
+<div id="customizeOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Customize sidebar">
+  <div class="customize-dialog">
+    <button class="icon-btn dlg-close" id="customizeClose" data-i18n-title="cust.close" title="Close">×</button>
+    <h2 data-i18n="cust.title">Customize sidebar</h2>
+    <p class="dlg-lede" data-i18n="cust.lede">Choose what shows in the sidebar. Changes apply locally only.</p>
+    <h3 data-i18n="cust.plugins">Plugins</h3>
+    <div id="custPlugins"></div>
+    <h3 data-i18n="cust.skills">Skills</h3>
+    <div id="custSkills"></div>
+    <h3 data-i18n="cust.integrations">Installed integrations</h3>
+    <div id="custIntegrations"></div>
+  </div>
+</div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

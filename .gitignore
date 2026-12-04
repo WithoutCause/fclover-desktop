@@ -1,0 +1,26 @@
+# Build outputs and local-only files for the Codex UI replica.
+# Source of truth is codex-ui/frontend/ + codex-ui/main.go + go.mod/go.sum.
+
+# Upstream MyGo checkout (55 MB shallow clone, read-only reference).
+# The build no longer needs it: go.mod points at the public module
+# github.com/egoist/mygo v0.0.0-20261204000232-e577a4d76f94.
+mygo-upstream/
+
+# Generated frontend copy embedded by main.go (rebuilt by `bun run build:web`).
+codex-ui/dist/
+
+# Built binaries (rebuilt by `go build -o codex-ui .`).
+codex-ui/codex-ui
+codex-ui/codex-ui.exe
+codex-ui/codex-ui-mac
+codex-ui/codex-ui-test
+
+# Generated single-file previews (rebuilt by `python3 gen_preview.py`).
+codex-ui-preview.html
+codex-ui-preview-widget.html
+
+# Working notes, merged into README.md when done.
+ROUND5-NOTES.md
+
+*.log
+.DS_Store

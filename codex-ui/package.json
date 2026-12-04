@@ -1,0 +1,9 @@
+{
+  "name": "codex-ui-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:web": "node build.mjs",
+    "build": "bun run build:web && go build -o codex-ui ."
+  }
+}
