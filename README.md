@@ -575,6 +575,132 @@ scripts/check-i18n.ts`（en/zh-CN 各 307，key 集一致）、`go vet
   实拍，该形态是推断而非核实。
 - 深色主题本轮未重截；Work 空状态、设置页其余子页仍沿用第六轮。
 
+### 第八轮：Mac 现场对比后的修复（2026-12-05）
+
+方法：用户纠正“本机”是他的 Mac（不是云端虚拟机），并装好配对
+的 Muse 桌面版。经配对的设备（sjl的MacBook Pro，Intel，
+macOS 26.6.2，主显示器 1792×1120 逻辑像素）直接操作真实
+ChatGPT 应用（统一版，`com.openai.codex`，已登录），只读浏览、
+只截图，不发消息、不跑任务、不改设置、不在输入框打字。Mac 截图
+存于 `qa/round8-mac/`：`mac_codex_empty.jpg`（空状态）、
+`mac_codex_thread.jpg`（线程）、
+`mac_codex_empty_banner_en.jpg`（点开模型选择器后横幅变英文）、
+`mac_model_picker.jpg`（两级模型选择器）。复刻对照图用
+`qa/shot.mjs` 重截（`r8_before_*.png` 为改前、 `r8_after_*.png`
+为改后，1440×900 与 1280×800，另有 `r8_after_*_zh.png` 中文
+界面复核）。Mac 尺寸 1792×1120 与复刻 QA 尺寸不同，只比布局
+内容，不把纯尺寸差当 bug。
+
+Mac 上没截到的：两次 `computer.control` 审批在 Mac 端超时（模型
+选择器内滚动、点模式切换器），会话随之结束，Chat 首页、Chat
+线程、命令面板（⌘K）、设置页（外观/通用/语音/Git）、头像菜单、
+更多菜单未能在 Mac 上截到；命令面板的对照改用虚拟机现场实拍
+（`qa/round7-live/live-07-command-palette.png`，与 47 张实拍一
+致），其余仍沿用 47 张登录后实拍与第六/七轮结论。
+
+差异表（Mac/VM 实拍 vs 复刻改前）：
+
+| # | 视图 | 差异 | 依据 |
+|---|---|---|---|
+| 1 | Codex 模型选择器 | 复刻是单层短列表 GPT-6.2 ✓ / GPT-6 / GPT-5.6（12 月 23 日下线）——那是 Chat 的列表；真实 Codex 是两级菜单：第一级 启用快速模式 / 选择模型 / 重置为默认 / 强度，第二级为 Default（推荐模型集）+ GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6.1 Sol ✓、GPT-6 Astra、GPT-6 Sol、GPT-6 Luna、GPT-5.6 Luna（可滚动） | mac_model_picker.jpg |
+| 2 | Codex 空状态 hero 图标 | 复刻是菱形 ◆；真实是云朵轮廓内含 `>_` | mac_codex_empty.jpg |
+| 3 | Codex 空状态标题 | 复刻固定 "What should we build?"；真实是项目相关的“我们应该在 vibekanban研究中做些什么？” | mac_codex_empty.jpg |
+| 4 | Codex 空状态（额度用完时） | 第七轮按 logged-in-03 去掉了用量横幅与 "This computer / 项目" 行；真实在额度用完时两者都有（横幅 + "此计算机 / vibekanban研究" 行） | mac_codex_empty.jpg |
+| 5 | Codex 空状态占位 | 复刻中文“做任何事”；真实“随心输入” | mac_codex_empty.jpg |
+| 6 | Codex 输入框 | 复刻有 "Medium ▾" 和 "Workspace write ▾" 两个独立 pill，且 "Ask for approval" 在输入框下方单独一行；真实没有这两个 pill，权限控制（"完全访问" / "Ask for approval"）在输入框内左下角 "+" 旁边；模型按钮是“{模型} {力度}”合一（空状态 "GPT-6.1 Sol 高"、线程 "GPT-6.2 Sol 高"） | mac_codex_empty.jpg、mac_codex_thread.jpg、live-06 |
+| 7 | Codex 线程顶栏 | 复刻有 codex-ui 仓库下拉 + Local/Worktree/Cloud 分段 + Running/Ready 状态 pill + 项目/分支面包屑；真实顶栏只有标题 + `< >` + `…` + 分享 + 面板开关 | mac_codex_thread.jpg |
+| 8 | Codex 线程内容 | 复刻线程是模拟段落，diff 只在右侧面板；真实线程内有结构化 agent 回合、工具调用 chips、上下文压缩提示、“你已达到使用上限”行、以及行内 diff 汇总卡（已编辑 21 个文件 +831 −44，文件列表，撤回/查看变更） | mac_codex_thread.jpg |
+| 9 | Codex 线程输入框下方 | 复刻有 chips 行（● mlms / Local / main / Workspace write / GPT-6.2 Sol Light · Medium / Approve for me）和提示行（Enter to send…）；真实都没有 | mac_codex_thread.jpg |
+| 10 | Codex 线程占位 | 复刻 "Do anything"；真实“和 Codex 一起工作” | mac_codex_thread.jpg |
+| 11 | 命令面板 | 复刻底部只有 5 个 tab（All/Actions/Chats/Space/People），无 "Your dot" 区，Space 只有 2 个文件；真实有 7 个 tab（+ Files、Text），有 "Your dot" 区（Dot），Space 有 5 个文件 | live-07-command-palette.png（VM） |
+| 12 | 线程 agent 标识 | 复刻 agent 行显示静态默认 "GPT-6.2 Sol Light"；真实按线程显示模型+力度（如 "GPT-6.2 Sol 高"） | mac_codex_thread.jpg |
+
+修的内容（全部以 Mac/VM 实拍为准）：
+- 模型选择器按 #1 重做成两级：第一级（启用快速模式开关 /
+  选择模型 / 重置为默认 / 强度），第二级变体列表（Default +
+  8 个变体，当前选中打 ✓；选 Default 回到 "GPT-6.2 Sol
+  Light"，与全新 VM 账号一致）；Chat/Work 选择器仍用短列表
+  （Chat 的 GPT-6.2/GPT-6/GPT-5.6 由 07b 核实，Work 列表未在
+  Mac 上单独截到，沿用短列表）。
+- 空状态 hero 图标改成云朵 `>_`（`IconCloudTerminal`，按实拍
+  手绘）；标题改成项目相关（`empty.titleInProject`，有项目时
+  “我们应该在{project}中做些什么？”）；额度用完时恢复用量横幅
+  与 "此计算机 / {project}" 行（第七轮的 03/04 矛盾就此解决：
+  横幅出现取决于用量状态，不是空状态本身；模拟账号当前是额度
+  用完态，所以空状态与线程都显示横幅）；占位改成“随心输入”。
+- Codex 输入框按 #6 重组：去掉 "Medium ▾" 与 "Workspace
+  write ▾" 两个 pill；权限控制移入输入框内左下角 "+" 旁（菜单：
+  只读 / 工作区写入 / 完全访问 + 请求批准开关；模拟账号默认
+  “完全访问”，与 Mac 一致）；模型按钮显示“{模型} {力度}”
+  （空状态 "GPT-6.1 Sol 高"、线程按线程模型 "GPT-6.2 Sol 高"）；
+  麦克风移到输入框右侧模型按钮之后；输入框下方的批准 chip
+  删除。力度档位仍沿用 Low/Medium/High/Max 四档，按钮上显示
+  为 Light/Medium/High/Max（"强度"子菜单内容未在 Mac 上点开，
+  见未核实清单）。
+- 线程顶栏按 #7 精简：去掉仓库下拉、分段控件、状态 pill 与面
+  包屑，只留标题 + `< >` + `…`（重命名/创建副本/归档/删除对
+  话，模拟项）+ 分享（模拟）+ 面板开关。Local/Worktree/Cloud
+  与仓库状态仍保留在 store 与底部状态栏（复刻自有 chrome），
+  只是顶栏不再展示。
+- 线程内容按 #8 补结构：`vk-report`（即 Mac 上打开的“调研一下
+  github 上的 codex…”线程，顶栏全标题已按 Mac 改写）改成 agent
+  回合 + 工具调用卡片 + 上下文压缩提示 + “你已达到使用上限”
+  行 + 行内 diff 汇总卡（已编辑 21 个文件 +831 −44，三个文件
+  名与 +99 −13 / +22 −0 / +2 −2 均取自 Mac 截图；“再显示 18
+  个文件”可展开，展开后说明其余文件名称未记录；撤回为模拟，
+  查看变更打开右侧 Diff 面板）。agent 行模型标识改用线程模型
+  +力度。线程输入框占位改成“和 Codex 一起工作”，并去掉 chips
+  行与提示行（#9、#10）。
+- 命令面板按 #11 补齐：底部 7 个 tab（+ Files、Text），Space
+  补到 5 个文件（与 live-07 一致），"Your dot" 区（Dot，点开
+  Dots 页）加在 Space 之后。Chats 区的顺序未动（live-07 里
+  Chats 未出现在可视区，28 号实拍有 Chats 区，位置关系未完全
+  确定，见未核实清单）。
+- i18n：en/zh-CN 各 307 → 340，key 集一致；新增键全部成对
+  （empty.titleInProject、picker.*、effort.*、sandbox.*、
+  cmd.files/cmd.text/cmd.yourDot、thread.filesEdited/
+  showMoreFiles/moreFilesNote/revert/viewChanges/reverted、
+  notice.*、menu.rename/duplicate/archive/deleteThread、
+  share.*、comp.workWithCodex）。
+
+验证（2026-12-05，全部通过）：`bun run build:web`（tsc +
+vite）、`bun run test`（Menu 测试 5/5）、
+`node scripts/check-i18n.ts`（en/zh-CN 各 340，key 集一致）、
+`go vet ./...`、`go build` 通过；`dist/` 静态 serve 各路径
+200；源码 grep 无 `fetch(`/`XMLHttpRequest`/`WebSocket`、无外
+部 http 链接、无 emoji；两个预览用 `python3 gen_preview.py`
+重新生成（widget 版 localStorage 0 次）。干净克隆构建验证：
+拷工程到 /tmp（不含 node_modules/dist/二进制），`bun
+install`（99 包）+ `bun run build:web` + `bun run test`
+5/5 + `go build` 均通过。重截复核（`qa/round8-mac/`，
+`r8_after_*.png`，1440×900 与 1280×800，另有中文界面
+`r8_after_*_zh.png`）：空状态（云朵图标、项目标题、横幅、
+“这台电脑 / vibekanban研究”、随心输入、“完全访问”、
+"GPT-6.1 Sol 高"）、模型选择器两级（第一级四项、第二级
+Default + 8 变体、GPT-6.1 Sol ✓）、线程（工具卡片、两条提示
+行、diff 汇总卡、"GPT-6.2 Sol 高"、无 chips/提示行）、命令
+面板（7 个 tab、5 个 Space 文件、"Your dot / Dot"）均与 Mac/
+VM 实拍一致；1280×800 无溢出、无裁切。
+
+修不了 / 未修（诚实清单）：
+- Mac 专属项不当 bug 修：红绿灯窗口按钮、原生菜单栏、系统
+  字体渲染。
+- 用量横幅中英文翻转：Mac 上点开模型选择器后横幅从中文变英
+  文（`mac_codex_empty_banner_en.jpg`），原因未明；复刻保持
+  中文横幅，记入未核实清单。
+- 线程右侧面板：Mac 线程显示的是“输出内容”面板，不是复刻的
+  Diff/终端/审查/PR；单次观察、触发条件未确认，不改，记入未
+  核实清单。
+- Chat 首页、Chat 线程、设置页、头像菜单、更多菜单的 Mac 现
+  场实拍因审批超时没拿到，仍沿用 47 张实拍与第六/七轮结论。
+- "…" 更多菜单与分享弹窗的具体内容未在 Mac 上点开；复刻用通
+  用项占位（模拟），记入未核实清单。
+- “强度”子菜单的具体选项、模型列表 GPT-5.6 Luna 之下的尾部、
+  快速模式的实际行为，均未在 Mac 上验证，记入未核实清单。
+- 底部状态栏是复刻自有 chrome（真实应用没有），其中 Local /
+  Full access 等仍显示英文原始状态值，中文界面下也如此；未改。
+- 本轮未 push、未建仓、未动 Mac 上任何文件。
+
 ## 来源与未核实清单（第五轮，2026-12-04 夜）
 
 来源（拆解在旁聊完成，本仓库只复用其结论）：
@@ -606,8 +732,8 @@ OpenAI Sans 新增 Semibold 600；语义 token 从几十个膨胀到 602 个；
 Shell 从词标行 + 导航列表改成窄图标栏 + Codex 侧边栏；圆角基准与
 缩放、间距、工具栏、导航行、动效、diff 颜色、强调蓝未变。
 
-未核实清单（指南第 16 节 12 项，第六轮后剩 10 项，一律未写进正式
-token 表，也不在本仓库的界面里当事实呈现）：
+未核实清单（指南第 16 节 12 项，第六轮后剩 10 项，第八轮新增 7 项，
+共 17 项，一律未写进正式 token 表，也不在本仓库的界面里当事实呈现）：
 1. 图标栏 CSS 宽度（JS 运行时计算；截图分隔线在 x=96 设备像素，
    但缩放比未知；前端保持 64px 近似值）。
 2. 线程内容默认宽度（`:root` 为 `none`；前端沿用 48rem 内容列，
@@ -621,11 +747,44 @@ token 表，也不在本仓库的界面里当事实呈现）：
 8. 登录后各页几何尺寸（有内容线程页、diff 卡、终端、评审/PR 面板、
    权限弹窗；需真实跑任务，未拍到）。空状态、设置页、模型选择器、
    命令面板、定时任务页、头像/更多菜单已由 2026-12-05 第二轮实拍
-   （47 张）核实，不在此项内。
+   （47 张）核实；Codex 模型选择器变体列表、空状态（额度用完时）
+   与线程内容结构已由 2026-12-05 Mac 现场对比核实（第八轮），
+   不在此项内。
 9. 侧边栏在 Linux 下的半透明/模糊行为（未测量合成器输出）。
 10. 深色模式各 token 的屏幕实测值（只给了 `light-dark()` 解析值，
     未在深色实拍中逐 token 验证；外观页 Background #181818 已由
     logged-in-46 核实）。
+11. （第八轮）模型选择器第一级里“强度”子菜单的具体选项——只看到
+    “强度”入口，未点开；复刻沿用 Low/Medium/High/Max 四档，按钮
+    上显示为 Light/Medium/High/Max。
+12. （第八轮）模型列表在 GPT-5.6 Luna 之下的尾部——滚动尝试因 Mac
+    端审批超时未完成。
+13. （第八轮）Chat 首页、Chat 线程、命令面板、设置页、头像菜单、
+    更多菜单的 Mac 现场实拍——审批超时未截到；仍沿用 47 张实拍
+    与 VM 实拍。
+14. （第八轮）线程右侧“输出内容”面板的触发条件——Mac 线程显示的
+    是输出内容面板，复刻仍用 Diff/终端/审查/PR；单次观察，未改。
+15. （第八轮）用量横幅中英文翻转——Mac 上点开模型选择器后横幅从
+    中文变英文，原因未明；复刻保持中文横幅。
+16. （第八轮）“…”更多菜单与分享弹窗的具体内容——未在 Mac 上点开；
+    复刻用重命名/创建副本/归档/删除对话等通用项占位，属模拟。
+17. （第八轮）上下文压缩提示与“你已达到使用上限”行的准确文案——
+    Mac 截图只确认了后者中文原文；前者为复刻拟写的模拟文案；
+    快速模式（启用快速模式）的实际行为也只看到开关入口，未验证。
+
+已从清单去掉（第八轮，2026-12-05 Mac 现场对比核实）：
+- Codex 模型选择器变体列表：Default（推荐模型集）+ GPT-6.2
+  Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6.1 Sol、GPT-6
+  Astra、GPT-6 Sol、GPT-6 Luna、GPT-5.6 Luna；Mac 上 GPT-6.1
+  Sol 被选中，全新 VM 账号上 Default 被选中、输入框显示
+  "GPT-6.2 Sol Light"。第六轮“Codex 默认 GPT-6.2 Sol Light”
+  的说法改为：模拟账号按 Mac 当前状态，空状态默认 GPT-6.1
+  Sol 高、线程按线程模型（vk-report 为 GPT-6.2 Sol 高）。
+- Codex 空状态（额度用完时）有用量横幅与“此计算机 / 项目”行；
+  标题为项目相关；占位“随心输入”；权限控制在输入框内左下角。
+- Codex 线程顶栏无仓库下拉/分段控件/状态 pill/面包屑；线程
+  内有上下文压缩提示、用量上限行与行内 diff 汇总卡；命令面板
+  有 7 个 tab 与 "Your dot" 区。
 
 已从清单去掉（第六轮，2026-12-05 第二轮实拍核实）：
 - 原第 5 项“GPT-6.2 Astra/Sol”“GPT-6.1”显示名：模型选择器实拍
@@ -649,8 +808,12 @@ codex-design.beacon.host（26.901，旧构建）只作旧版样式参考，不�
 模型名改用 2026-12-05 登录后实拍证实的显示名（GPT-6.2 / GPT-6 /
 GPT-5.6，Codex 默认 GPT-6.2 Sol Light，Work 默认 GPT-6.1 Sol Light），
 不再用第五轮的包内 slug；空状态、设置页、命令面板、定时任务页、
-头像/更多菜单以 47 张登录后实拍为准（见第六轮清单）。线程、文件、
-diff、终端输出均为虚构的假数据。
+头像/更多菜单以 47 张登录后实拍为准（见第六轮清单）。第八轮起，
+Codex 模型选择器、空状态（额度用完时）与线程内容结构的最新依据
+是 2026-12-05 的 Mac 现场对比（`qa/round8-mac/`，见第八轮），
+命令面板的最新依据补上 VM 现场实拍 `qa/round7-live/`。线程、文件、
+diff、终端输出均为虚构的假数据（vk-report 线程的 diff 汇总除外，
+其文件名与数量取自 Mac 实拍）。
 
 ## 明确不做的事
 

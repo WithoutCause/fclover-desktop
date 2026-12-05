@@ -1,17 +1,22 @@
-/* Command palette (logged-in-28): centred "Search ChatGPT" modal.
-   Quick actions, Chats, Space; bottom filter pills All / Actions /
-   Chats / Space / People. Opened from the sidebar search icon or
-   ⌘K / Ctrl+K. */
+/* Command palette (logged-in-28, live-07): centred "Search ChatGPT" modal.
+   Quick actions, Chats, Space, Your dot; bottom filter pills All /
+   Actions / Chats / Space / Files / Text / People. Opened from the
+   sidebar search icon or ⌘K / Ctrl+K. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../store";
 import { CHAT_RECENTS, MOCK_THREADS } from "../data/mock";
 import { IconClose, IconSearch } from "./Icons";
 
-type Filter = "all" | "actions" | "chats" | "space" | "people";
+type Filter = "all" | "actions" | "chats" | "space" | "files" | "text" | "people";
 
+/* Round 8 (VM live-07-command-palette.png): the real palette's Space
+   section holds these five files. */
 const SPACE_FILES = [
   { id: "sp1", title: "OSQC-streaming-voice-input-design-v1.1.md" },
-  { id: "sp2", title: "OSQC-streaming-voice-input-design.md" }
+  { id: "sp2", title: "OSQC-streaming-voice-input-design.md" },
+  { id: "sp3", title: "android-ai-preview-template.zip" },
+  { id: "sp4", title: "从一句“开发一个地府管理系统”开始，聊聊 AI 编程的真实边界.md" },
+  { id: "sp5", title: "合格证衔接表_号型独立交互方案.html" }
 ];
 
 export function CommandPalette() {
@@ -69,13 +74,17 @@ export function CommandPalette() {
 
   const close = () => s.setPaletteOpen(false);
   const runAndClose = (fn: () => void) => { fn(); close(); };
-  const filters: { id: Filter; labelKey: "cmd.all" | "cmd.actions" | "cmd.chats" | "cmd.space" | "cmd.people" }[] = [
+  /* Round 8 (live-07): seven bottom tabs — Files and Text were missing. */
+  const filters: { id: Filter; labelKey: "cmd.all" | "cmd.actions" | "cmd.chats" | "cmd.space" | "cmd.files" | "cmd.text" | "cmd.people" }[] = [
     { id: "all", labelKey: "cmd.all" },
     { id: "actions", labelKey: "cmd.actions" },
     { id: "chats", labelKey: "cmd.chats" },
     { id: "space", labelKey: "cmd.space" },
+    { id: "files", labelKey: "cmd.files" },
+    { id: "text", labelKey: "cmd.text" },
     { id: "people", labelKey: "cmd.people" }
   ];
+  const showDot = filter === "all" && (!query || "dot".includes(query));
 
   return (
     <div className="palette-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
@@ -101,7 +110,7 @@ export function CommandPalette() {
               ))}
             </div>
           ) : null}
-          {(filter === "all" || filter === "chats") && chats.length > 0 ? (
+          {(filter === "all" || filter === "chats" || filter === "text") && chats.length > 0 ? (
             <div>
               <div className="palette-sec">{s.t("cmd.chats")}</div>
               {chats.map((c) => (
@@ -111,7 +120,7 @@ export function CommandPalette() {
               ))}
             </div>
           ) : null}
-          {(filter === "all" || filter === "space") && space.length > 0 ? (
+          {(filter === "all" || filter === "space" || filter === "files") && space.length > 0 ? (
             <div>
               <div className="palette-sec">{s.t("cmd.space")}</div>
               {space.map((f) => (
@@ -121,7 +130,16 @@ export function CommandPalette() {
               ))}
             </div>
           ) : null}
-          {actions.length === 0 && chats.length === 0 && space.length === 0 ? (
+          {/* Round 8 (live-07): "Your dot" sits after Space. */}
+          {showDot ? (
+            <div>
+              <div className="palette-sec">{s.t("cmd.yourDot")}</div>
+              <button className="palette-item" onClick={() => runAndClose(() => s.showSimple("dots"))}>
+                <span>Dot</span>
+              </button>
+            </div>
+          ) : null}
+          {actions.length === 0 && chats.length === 0 && space.length === 0 && !showDot ? (
             <div className="palette-empty">{s.t("misc.noMatches")}</div>
           ) : null}
         </div>

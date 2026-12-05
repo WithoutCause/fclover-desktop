@@ -109,3 +109,13 @@ export const IconSparkle = ({ size = 15 }: P) => (
 export const IconCheck = ({ size = 14 }: P) => (
   <Svg size={size}><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></Svg>
 );
+
+/* Round 8 (Mac mac_codex_empty.jpg): the Codex empty-state hero mark —
+   a cloud outline containing ">_". Drawn from the screenshot, not from
+   any icon font. */
+export const IconCloudTerminal = ({ size = 40 }: P) => (
+  <Svg size={size}>
+    <path d="M17.8 18.5a4.2 4.2 0 0 0 .7-8.34 5.6 5.6 0 0 0-10.9 1.3A3.7 3.7 0 0 0 8.2 18.5h9.6Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    <path d="M9.2 11.2l2 1.8-2 1.8M13.4 15.2h2.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);

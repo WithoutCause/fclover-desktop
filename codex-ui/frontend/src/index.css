@@ -1072,11 +1072,60 @@ svg { display: block; flex: none; }
 .thread-banner-wrap { padding: 10px 20px 0; flex: none; }
 .thread-banner-wrap .usage-banner { margin-bottom: 12px; }
 
-/* NOTE (round 7): the "This computer / Choose project" row was removed
-   from the Codex empty state — logged-in-03 (fresh empty state) has
-   neither it nor the usage banner. 04/30 show both, but only when usage
-   is exhausted; the banner now lives in the thread view instead. */
-.composer-ask-row { max-width: 48rem; margin: 8px auto 0; display: flex; gap: 6px; }
+/* NOTE (round 8, Mac mac_codex_empty.jpg): the usage banner and the
+   "This computer / {project}" row ARE in the Codex empty state when
+   usage is exhausted — which is the mock account's state. Round 7
+   removed them following the fresh empty state (logged-in-03); the
+   Mac comparison showed the exhausted state keeps both. The banner
+   keeps its own max-width/centering; the wrapper only adds spacing. */
+.empty-banner-wrap { margin-bottom: 10px; }
+.empty-project-row {
+  max-width: 48rem; margin: 0 auto 10px; display: flex; gap: 6px;
+  align-items: center; font-size: 13px; color: var(--text-2); padding: 0 2px;
+}
+
+/* Round 8: permission control inside the Codex composer, bottom-left. */
+.perm-btn {
+  display: inline-flex; align-items: center; gap: 4px; background: transparent; border: 0;
+  border-radius: var(--radius-full); padding: 5px 8px; font-size: 13px; font-weight: 500; color: var(--text-2);
+}
+.perm-btn:hover { background: var(--btn-tertiary-hover); color: var(--text); }
+
+/* Round 8: two-level Codex model picker — submenu chevron, back button,
+   scrollable variant list. */
+.menu-chev { margin-left: auto; color: var(--text-3); }
+.menu-back {
+  background: transparent; border: 0; color: var(--text-2); font-size: 16px;
+  padding: 0 4px 0 0; cursor: pointer; line-height: 1;
+}
+.menu-back:hover { color: var(--text); }
+.model-pop { min-width: 250px; }
+.model-list { max-height: 320px; overflow-y: auto; }
+.model-list-head { display: flex; align-items: center; gap: 2px; }
+
+/* Round 8 (Mac mac_codex_thread.jpg): one-line notices inside the
+   thread flow, and the inline diff-summary card. */
+.thread-notice { text-align: center; color: var(--text-3); font-size: 12px; padding: 10px 0; }
+.diff-summary {
+  border: 0.5px solid var(--border); border-radius: var(--radius-lg);
+  overflow: hidden; margin: 12px 0; font-size: 13px;
+}
+.diff-sum-head {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+  font-weight: 500; border-bottom: 0.5px solid var(--border);
+}
+.diff-sum-head .chg { margin-left: auto; }
+.diff-sum-files { list-style: none; margin: 0; padding: 4px 0; font-family: var(--font-mono); font-size: 13px; }
+.diff-sum-files li { display: flex; align-items: center; gap: 8px; padding: 4px 12px; }
+.diff-sum-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diff-sum-files .chg { margin-left: auto; flex: none; }
+.diff-sum-more { padding: 2px 12px 8px; font-size: 13px; color: var(--text-3); }
+.diff-sum-more-btn {
+  display: block; background: transparent; border: 0; padding: 2px 12px 8px;
+  font-size: 13px; color: var(--text-3); text-align: left; cursor: pointer;
+}
+.diff-sum-more-btn:hover { color: var(--text); text-decoration: underline; }
+.diff-sum-actions { display: flex; gap: 8px; padding: 10px 12px; border-top: 0.5px solid var(--border); }
 
 /* Getting started card at the bottom of the sidebar (logged-in-04/07a/08/30). */
 .getting-card {

@@ -8,7 +8,8 @@ import {
 import { detectSystemLang, t as translate, type I18nKey, type Lang } from "./i18n";
 import { loadPref, savePref } from "./storage";
 import {
-  CHAT_DEFAULT_MODEL, CODEX_DEFAULT_MODEL, INITIAL_CHAT_MESSAGES, MOCK_THREADS,
+  CHAT_DEFAULT_MODEL, CODEX_DEFAULT_EFFORT, CODEX_DEFAULT_MODEL,
+  CODEX_DEFAULT_RESOLVED, EFFORTS, EFFORT_KEYS, INITIAL_CHAT_MESSAGES, MOCK_THREADS,
   SIDEBAR_THREADS, WORK_DEFAULT_MODEL,
   type ChatMessage, type CodexThread, type SettingsPageId, type ThreadMessage
 } from "./data/mock";
@@ -40,9 +41,50 @@ export function cloneThreads(): CodexThread[] {
 export function syntheticSidebarThread(id: string): CodexThread | null {
   const item = SIDEBAR_THREADS[id];
   if (!item) return null;
+  /* Round 8: vk-report is the thread open on the user's Mac
+     (mac_codex_thread.jpg, top bar title "调研一下 github 上的 codex ，
+     输出一个报告给我。同样，要准备 1:1 复刻。"). Its flow mirrors the
+     live thread's structure — agent turn, tool calls, context-compression
+     notice, usage-limit line, inline diff summary (21 files, +831 −44,
+     file names and counts from the Mac screenshot). Agent prose is mock. */
+  if (id === "vk-report") {
+    return {
+      id, title: "调研一下 github 上的 codex ，输出一个报告给我。同样，要准备 1:1 复刻。",
+      project: item.project, branch: item.branch,
+      status: "ready", statusLabel: "Ready", time: "", tokens: "—",
+      model: "GPT-6.2 Sol",
+      messages: [
+        { id: `${id}-m1`, role: "user", text: "调研一下 github 上的 codex ，输出一个报告给我。同样，要准备 1:1 复刻。" },
+        { id: `${id}-m2`, role: "agent", text: "调研完成，报告已按 1:1 复刻的要求整理好，改动汇总如下。" },
+        { id: `${id}-m3`, role: "tool", name: "read", icon: "file", cmd: "internal/config/model_catalog.go", status: "done", output: "internal/config/model_catalog.go — model registry and capability flags" },
+        { id: `${id}-m4`, role: "tool", name: "edit", icon: "edit", cmd: "internal/config/config.go", status: "done", output: "Updated internal/config/config.go (+22 lines)" },
+        { id: `${id}-m5`, role: "tool", name: "shell", icon: "term", cmd: "go test ./internal/config/...", status: "done · 1.8s", output: "ok  internal/config  1.8s" },
+        { id: `${id}-m6`, role: "notice", kind: "context" },
+        { id: `${id}-m7`, role: "notice", kind: "usage" },
+        {
+          id: `${id}-m8`, role: "diffSummary", add: 831, del: 44, totalFiles: 21, hidden: 18,
+          files: [
+            { file: "internal/config/model_catalog.go", add: 99, del: 13 },
+            { file: "internal/config/config.go", add: 22, del: 0 },
+            { file: "internal/config/write.go", add: 2, del: 2 }
+          ]
+        }
+      ],
+      diffFiles: [
+        { file: "internal/config/model_catalog.go", status: "M", add: 99, del: 13 },
+        { file: "internal/config/config.go", status: "M", add: 22, del: 0 },
+        { file: "internal/config/write.go", status: "M", add: 2, del: 2 }
+      ],
+      diffAdd: 831,
+      diffDel: 44,
+      terminal: `<span class="prompt">➜ ${item.project}</span> git:(main) go test ./internal/config/...\n\n<span class="pass">ok</span>  internal/config  1.8s\n<span class="prompt">➜ ${item.project}</span> git:(main) <span class="cursor"></span>`,
+      review: []
+    };
+  }
   return {
     id, title: item.title, project: item.project, branch: item.branch,
     status: "ready", statusLabel: "Ready", time: "", tokens: "—",
+    model: "GPT-6.2 Sol",
     messages: [
       { id: `${id}-m1`, role: "user", text: item.title },
       { id: `${id}-m2`, role: "agent", text: "(Mock reply — no backend connected.) This is a sample thread from the sidebar mock data. In the real Codex app this would show the saved conversation; here the UI just opens the workbench for the selected title." }
@@ -91,6 +133,16 @@ export interface Store {
   setExecMode: (m: string) => void;
   codexModel: string;
   setCodexModel: (m: string) => void;
+  /* Round 8 (Mac): Codex reasoning effort, separate from Chat's `effort`
+     (Chat capsule shows "Medium"; the Mac Codex composer shows "高").
+     `codexModelLabel` renders "{model} {effort}" for a model id, or for
+     the current selection; the "Default" preset resolves to GPT-6.2 Sol
+     at Light effort (fresh VM account). */
+  codexEffort: string;
+  setCodexEffort: (e: string) => void;
+  codexQuickMode: boolean;
+  setCodexQuickMode: (v: boolean) => void;
+  codexModelLabel: (model?: string) => string;
   workModel: string;
   setWorkModel: (m: string) => void;
   chatModel: BaseModel;
@@ -197,10 +249,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [repo, setRepo] = useState("codex-ui");
   const [execMode, setExecMode] = useState("Local");
   const [codexModel, setCodexModel] = useState(CODEX_DEFAULT_MODEL);
+  const [codexEffort, setCodexEffort] = useState(CODEX_DEFAULT_EFFORT);
+  const [codexQuickMode, setCodexQuickMode] = useState(false);
   const [workModel, setWorkModel] = useState(WORK_DEFAULT_MODEL);
   const [chatModel, setChatModel] = useState<BaseModel>(CHAT_DEFAULT_MODEL);
   const [effort, setEffort] = useState("Medium");
-  const [sandbox, setSandbox] = useState("Workspace write");
+  /* Round 8 (Mac mac_codex_empty.jpg): the user's Mac runs Full access. */
+  const [sandbox, setSandbox] = useState("Full access");
   const [approveOn, setApproveOn] = useState(false);
   const [panel, setPanel] = useState<PanelId>("diff");
   const [panelOpen, setPanelOpen] = useState(true);
@@ -258,6 +313,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     savePref("codex-theme", m);
   }, []);
   const t = useCallback((key: I18nKey, vars?: Record<string, string>) => translate(lang, key, vars), [lang]);
+
+  /* Round 8: "{model} {effort}" for the Codex composer button and the
+     agent-turn label, e.g. "GPT-6.1 Sol 高" (zh) / "GPT-6.1 Sol High"
+     (en). `model` defaults to the current selection; "Default" resolves
+     to GPT-6.2 Sol at Light effort (fresh VM account). */
+  const codexModelLabel = useCallback((model?: string) => {
+    const m = model ?? codexModel;
+    if (m === "Default") {
+      const e = CODEX_DEFAULT_RESOLVED.effort;
+      return `${CODEX_DEFAULT_RESOLVED.model} ${translate(lang, EFFORT_KEYS[Math.max(0, EFFORTS.indexOf(e))])}`;
+    }
+    return `${m} ${translate(lang, EFFORT_KEYS[Math.max(0, EFFORTS.indexOf(codexEffort))])}`;
+  }, [codexModel, codexEffort, lang]);
 
   const resolveThread = useCallback((id: string, list: CodexThread[]): CodexThread | null => {
     return list.find((x) => x.id === id) ?? syntheticSidebarThread(id);
@@ -438,7 +506,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     threads, currentThread, showingEmpty, sidebarActiveId,
     openThreadById, openSidebarThread, newCodexThread,
     repo, setRepo: setRepoAndThread, execMode, setExecMode,
-    codexModel, setCodexModel, workModel, setWorkModel,
+    codexModel, setCodexModel, codexEffort, setCodexEffort,
+    codexQuickMode, setCodexQuickMode, codexModelLabel,
+    workModel, setWorkModel,
     chatModel, setChatModel, effort, setEffort, sandbox, setSandbox,
     approveOn, toggleApprove: () => setApproveOn((v) => !v),
     panel, setPanel, panelOpen, setPanelOpen, togglePanel: () => setPanelOpen((v) => !v),

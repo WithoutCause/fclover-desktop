@@ -37,7 +37,7 @@ export function RightPanel() {
             {n ? (<><span className="a">+{th.diffAdd}</span> <span className="d">−{th.diffDel}</span></>) : s.t("panel.noChanges")}
           </span>
           <span className="foot-sep">·</span>
-          <span id="footModel">{s.codexModel}</span>
+          <span id="footModel">{s.codexModelLabel()}</span>
         </div>
       ) : null}
     </aside>

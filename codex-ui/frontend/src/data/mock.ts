@@ -3,12 +3,15 @@ import type { I18nKey } from "../i18n";
 /* All mock data for the UI-only replica, in one typed module.
    No network, no backend: everything rendered is hard-coded here.
    Model display names are the verified ones from the 2026-12-04/05
-   logged-in screenshots (guide §12/§15): the picker lists GPT-6.2 /
-   GPT-6 / GPT-5.6 ("Leaving on December 23"); Codex defaults to
-   "GPT-6.2 Sol Light", Work to "GPT-6.1 Sol Light". "GPT-6.2 Astra"
-   as a full display name never appears in the real UI and is not used.
+   logged-in screenshots (guide §12/§15) and the 2026-12-05 live Mac
+   comparison (round 8): the Chat picker lists GPT-6.2 / GPT-6 /
+   GPT-5.6 ("Leaving on December 23"); the Codex picker lists the
+   Default preset plus the Sol/Astra/Terra/Luna variants (see
+   CODEX_MODELS). Codex defaults to "GPT-6.1 Sol" at High effort on
+   the user's Mac, Work to "GPT-6.1 Sol Light".
    Thread titles, file names, diffs and terminal output are invented
-   sample content, as in previous rounds. */
+   sample content, as in previous rounds — except the vk-report
+   thread, whose diff summary mirrors the live Mac thread. */
 
 export type BaseModel = "GPT-6.2" | "GPT-6" | "GPT-5.6";
 
@@ -18,12 +21,50 @@ export interface ModelOption {
   leaving?: boolean;
 }
 
-/* Verified by logged-in-07b-model-picker.png. */
+/* Verified by logged-in-07b-model-picker.png: the Chat-mode picker lists
+   GPT-6.2 / GPT-6 / GPT-5.6 ("Leaving on December 23"). The Work picker
+   keeps this short list (its own list was not captured live). */
 export const MODELS: ModelOption[] = [
   { id: "GPT-6.2", label: "GPT-6.2" },
   { id: "GPT-6", label: "GPT-6" },
   { id: "GPT-5.6", label: "GPT-5.6", leaving: true }
 ];
+
+/* Round 8 (Mac, 2026-12-05, mac_model_picker.jpg): the Codex picker is
+   NOT the short list — it is a two-level menu whose model list holds the
+   "Default" preset (recommended set of models) plus these variants, in
+   this order. On the user's Mac GPT-6.1 Sol is checked; on the fresh VM
+   account Default is checked and the composer reads "GPT-6.2 Sol Light".
+   The list scrolls; anything below GPT-5.6 Luna is unverified. */
+export type CodexModelId =
+  | "Default"
+  | "GPT-6.2 Sol" | "GPT-6.2 Astra" | "GPT-6.1 Terra" | "GPT-6.1 Sol"
+  | "GPT-6 Astra" | "GPT-6 Sol" | "GPT-6 Luna" | "GPT-5.6 Luna";
+
+export const CODEX_MODELS: { id: CodexModelId; sub?: "defaultSet" }[] = [
+  { id: "Default", sub: "defaultSet" },
+  { id: "GPT-6.2 Sol" },
+  { id: "GPT-6.2 Astra" },
+  { id: "GPT-6.1 Terra" },
+  { id: "GPT-6.1 Sol" },
+  { id: "GPT-6 Astra" },
+  { id: "GPT-6 Sol" },
+  { id: "GPT-6 Luna" },
+  { id: "GPT-5.6 Luna" }
+];
+
+/* The "Default" preset resolves to this model + Light effort, as seen on
+   the fresh VM account (composer "GPT-6.2 Sol Light", Default checked). */
+export const CODEX_DEFAULT_RESOLVED: { model: string; effort: string } = {
+  model: "GPT-6.2 Sol",
+  effort: "Low"
+};
+
+/* Reasoning-effort levels. The composer button shows "{model} {effort}",
+   e.g. "GPT-6.2 Sol Light" (VM, fresh) / "GPT-6.1 Sol 高" (Mac).
+   Display labels live in i18n as effort.low/medium/high/max. */
+export const EFFORTS = ["Low", "Medium", "High", "Max"];
+export const EFFORT_KEYS = ["effort.low", "effort.medium", "effort.high", "effort.max"] as const;
 
 /* Composer label per view for each picked base model. The "Sol Light"
    suffix is only verified for GPT-6.2 in Codex (logged-in-03) and
@@ -34,7 +75,11 @@ export const MODEL_LABELS: Record<BaseModel, { chat: string; codex: string; work
   "GPT-5.6": { chat: "GPT-5.6", codex: "GPT-5.6", work: "GPT-5.6" }
 };
 
-export const CODEX_DEFAULT_MODEL = "GPT-6.2 Sol Light";
+/* Round 8: the mock account mirrors the user's Mac — Codex selection is
+   GPT-6.1 Sol at High effort (empty-state composer "GPT-6.1 Sol 高").
+   Work keeps "GPT-6.1 Sol Light" (logged-in-05/08). */
+export const CODEX_DEFAULT_MODEL = "GPT-6.1 Sol";
+export const CODEX_DEFAULT_EFFORT = "High";
 export const WORK_DEFAULT_MODEL = "GPT-6.1 Sol Light";
 export const CHAT_DEFAULT_MODEL: BaseModel = "GPT-6.2";
 
@@ -179,7 +224,14 @@ export type ThreadMessage =
   | { id: string; role: "plan"; steps: { text: string; state: "done" | "now" | "todo" }[] }
   | { id: string; role: "tool"; name: string; icon: "term" | "file" | "edit"; cmd: string; status: string; output: string }
   | { id: string; role: "diff"; file: string; status: string; add: number; del: number; startOld: number; startNew: number; lines: { t: DiffLineType; s: string }[] }
-  | { id: string; role: "approval"; text: string; state: "approved" | "denied" | null };
+  | { id: string; role: "approval"; text: string; state: "approved" | "denied" | null }
+  /* Round 8 (Mac mac_codex_thread.jpg): a one-line notice inside the
+     thread flow — context compression, or the usage-limit line. */
+  | { id: string; role: "notice"; kind: "context" | "usage" }
+  /* Round 8 (Mac mac_codex_thread.jpg): the inline diff-summary card —
+     "已编辑 N 个文件， +A −D", a file list, "再显示 N 个文件", and
+     撤回 / 查看变更. `files` holds the first rows; `hidden` the rest. */
+  | { id: string; role: "diffSummary"; add: number; del: number; totalFiles: number; hidden: number; files: { file: string; add: number; del: number }[] };
 
 export interface CodexThread {
   id: string;
@@ -190,6 +242,9 @@ export interface CodexThread {
   statusLabel: string;
   time: string;
   tokens: string;
+  /* Round 8: per-thread Codex model (variant id, e.g. "GPT-6.2 Sol").
+     The thread composer and the agent-turn label show "{model} {effort}". */
+  model: string;
   diffAdd: number;
   diffDel: number;
   messages: ThreadMessage[];
@@ -208,6 +263,7 @@ export const MOCK_THREADS: CodexThread[] = [
     statusLabel: "Running",
     time: "2m ago",
     tokens: "12,480 tokens",
+    model: "GPT-6.2 Sol",
     diffAdd: 101,
     diffDel: 1,
     messages: [
@@ -266,6 +322,7 @@ export const MOCK_THREADS: CodexThread[] = [
     statusLabel: "Ready",
     time: "1h ago",
     tokens: "8,204 tokens",
+    model: "GPT-6.1 Sol",
     diffAdd: 14,
     diffDel: 10,
     messages: [
@@ -289,6 +346,7 @@ export const MOCK_THREADS: CodexThread[] = [
     statusLabel: "Needs input",
     time: "3h ago",
     tokens: "5,910 tokens",
+    model: "GPT-6.2 Sol",
     diffAdd: 0,
     diffDel: 0,
     messages: [

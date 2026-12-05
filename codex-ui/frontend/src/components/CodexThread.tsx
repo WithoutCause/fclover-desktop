@@ -96,8 +96,66 @@ function DiffMessage({ m }: { m: Extract<ThreadMessage, { role: "diff" }> }) {
   );
 }
 
+function DiffSummaryMessage({ m }: { m: Extract<ThreadMessage, { role: "diffSummary" }> }) {
+  const s = useApp();
+  const [expanded, setExpanded] = useState(false);
+  const [reverted, setReverted] = useState(false);
+  if (reverted) {
+    return <div className="thread-notice">{s.t("thread.reverted")}</div>;
+  }
+  return (
+    <div className="diff-summary">
+      <div className="diff-sum-head">
+        <span className="file-ico"><IconFile /></span>
+        <span>{s.t("thread.filesEdited", { count: String(m.totalFiles) })}</span>
+        <span className="chg">
+          <span className="a">+{m.add}</span> <span className="d">−{m.del}</span>
+        </span>
+      </div>
+      <ul className="diff-sum-files">
+        {m.files.map((f) => (
+          <li key={f.file}>
+            <span className="diff-sum-file">{f.file}</span>
+            <span className="chg">
+              <span className="a">+{f.add}</span> <span className="d">−{f.del}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {m.hidden > 0 ? (
+        expanded ? (
+          <div className="diff-sum-more">{s.t("thread.moreFilesNote", { count: String(m.hidden) })}</div>
+        ) : (
+          <button className="diff-sum-more-btn" onClick={() => setExpanded(true)}>
+            {s.t("thread.showMoreFiles", { count: String(m.hidden) })}
+          </button>
+        )
+      ) : null}
+      <div className="diff-sum-actions">
+        <button className="btn" onClick={() => setReverted(true)}>{s.t("thread.revert")}</button>
+        <button
+          className="btn primary"
+          onClick={() => { s.setPanel("diff"); s.setPanelOpen(true); }}
+        >
+          {s.t("thread.viewChanges")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function MessageView({ m }: { m: ThreadMessage }) {
   const s = useApp();
+  if (m.role === "notice") {
+    return (
+      <div className="thread-notice">
+        {m.kind === "context" ? s.t("notice.contextCompressed") : s.t("notice.usageLimit")}
+      </div>
+    );
+  }
+  if (m.role === "diffSummary") {
+    return <DiffSummaryMessage m={m} />;
+  }
   if (m.role === "user") {
     return (
       <>
@@ -110,7 +168,7 @@ function MessageView({ m }: { m: ThreadMessage }) {
     return (
       <>
         <div className="msg-role">
-          <span className="who">Codex</span><span className="model">{s.codexModel}</span>
+          <span className="who">Codex</span><span className="model">{s.codexModelLabel(s.currentThread.model)}</span>
           {m.time ? <span className="msg-time">{m.time}</span> : null}
         </div>
         <div className="msg-text">{m.text}</div>

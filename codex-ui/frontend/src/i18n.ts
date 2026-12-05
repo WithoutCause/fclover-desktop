@@ -9,9 +9,12 @@
    Code, diff content, terminal output, file names and model display
    names (e.g. "GPT-6.2") are intentionally NOT translated. Model
    display names are verified by the 2026-12-04/05 logged-in
-   screenshots (guide §12/§15): GPT-6.2 / GPT-6 / GPT-5.6
-   ("Leaving on December 23"), Codex default "GPT-6.2 Sol Light",
-   Work default "GPT-6.1 Sol Light". */
+   screenshots (guide §12/§15) and the 2026-12-05 live Mac comparison
+   (round 8): the Chat picker lists GPT-6.2 / GPT-6 / GPT-5.6
+   ("Leaving on December 23"); the Codex picker lists the Default
+   preset plus Sol/Astra/Terra/Luna variants; Codex defaults to
+   "GPT-6.1 Sol" at High effort on the user's Mac, Work to
+   "GPT-6.1 Sol Light". */
 
 export type Lang = "zh-CN" | "en";
 
@@ -37,6 +40,7 @@ export const I18N_EN = {
 "home.whatsOnMind": "What's on your mind today?",
 "chat.askChatGPT": "Ask ChatGPT",
 "empty.title": "What should we build?",
+"empty.titleInProject": "What should we do in {project}?",
 "empty.doAnything": "Do anything",
 "empty.thisComputer": "This computer",
 "empty.chooseProject": "Choose project",
@@ -50,11 +54,19 @@ export const I18N_EN = {
 "comp.deepResearch": "Deep Research", "comp.deepResearchOn": "Deep Research · On",
 "comp.approveForMe": "Approve for me", "comp.approveForMeOn": "Approve for me · On",
 "comp.thinkingEffort": "Thinking effort",
+"comp.workWithCodex": "Work with Codex",
 "comp.hintChat": "GPT-6.2 · Instant chats don’t count toward your shared quota",
 "comp.hintWork": "Work uses local files and desktop apps only with your permission",
 "comp.hintCodex": "Enter to send · Shift+Enter for a new line · Esc to stop · ⌘K to search",
 "sel.model": "Model", "sel.effort": "Reasoning effort", "sel.sandbox": "Sandbox", "sel.repo": "Repository",
 "model.leaving": "Leaving on December 23",
+/* Round 8 (Mac mac_model_picker.jpg): two-level Codex picker. */
+"picker.quickMode": "Enable quick mode", "picker.selectModel": "Select model",
+"picker.resetDefault": "Reset to default", "picker.effort": "Effort",
+"picker.default": "Default", "picker.defaultSet": "Recommended set of models",
+"picker.back": "Back",
+"effort.low": "Light", "effort.medium": "Medium", "effort.high": "High", "effort.max": "Max",
+"sandbox.readOnly": "Read-only", "sandbox.workspaceWrite": "Workspace write", "sandbox.fullAccess": "Full access",
 "panel.diff": "Diff", "panel.terminal": "Terminal", "panel.review": "Review", "panel.pr": "PR review",
 "panel.unstaged": "Unstaged", "panel.staged": "Staged",
 "panel.filesChanged": "files changed", "panel.fileChanged": "file changed",
@@ -68,6 +80,17 @@ export const I18N_EN = {
 "thread.saveEdit": "Save edit", "thread.cancel": "Cancel",
 "thread.localOnly": "Local only — edits the mock diff",
 "thread.approved": "Approved — tests are running.", "thread.denied": "Denied — Codex will not run the tests.",
+/* Round 8 (Mac mac_codex_thread.jpg): inline diff summary + notices. */
+"thread.filesEdited": "Edited {count} files",
+"thread.showMoreFiles": "Show {count} more files",
+"thread.moreFilesNote": "… and {count} more files in this change set (names not captured)",
+"thread.revert": "Revert", "thread.viewChanges": "View changes",
+"thread.reverted": "Changes reverted (mock).",
+"notice.contextCompressed": "Context compressed — earlier turns were summarized to save space",
+"notice.usageLimit": "You’ve reached your usage limit",
+"menu.rename": "Rename", "menu.duplicate": "Duplicate", "menu.archive": "Archive",
+"menu.deleteThread": "Delete thread",
+"share.title": "Share thread", "share.copyLink": "Copy link",
 "status.sharedQuota": "Shared usage · ChatGPT + Codex share one quota · Instant chats don’t count",
 "status.quotaLeft": "Shared quota · 62% left",
 "status.sandbox": "Sandbox: Workspace write",
@@ -128,6 +151,7 @@ export const I18N_EN = {
 "cmd.openFolder": "Open folder", "cmd.chats": "Chats",
 "cmd.people": "People", "cmd.actions": "Actions",
 "cmd.all": "All", "cmd.space": "Space",
+"cmd.files": "Files", "cmd.text": "Text", "cmd.yourDot": "Your dot",
 "sched.newTask": "New task", "sched.noTasks": "No scheduled tasks",
 "sched.noMatch": "No tasks match your filters",
 "sched.colTask": "Task", "sched.colNextRun": "Next run", "sched.colScheduled": "Scheduled",
@@ -244,7 +268,8 @@ export const I18N_ZH_CN: Record<I18nKey, string> = {
 "home.whatsOnMind": "今天想聊点什么？",
 "chat.askChatGPT": "问 ChatGPT",
 "empty.title": "我们来构建什么？",
-"empty.doAnything": "做任何事",
+"empty.titleInProject": "我们应该在{project}中做些什么？",
+"empty.doAnything": "随心输入",
 "empty.thisComputer": "这台电脑",
 "empty.chooseProject": "选择项目",
 "empty.askApproval": "请求批准",
@@ -257,11 +282,19 @@ export const I18N_ZH_CN: Record<I18nKey, string> = {
 "comp.deepResearch": "深度研究", "comp.deepResearchOn": "深度研究 · 已开启",
 "comp.approveForMe": "替我批准", "comp.approveForMeOn": "替我批准 · 已开启",
 "comp.thinkingEffort": "思考力度",
+"comp.workWithCodex": "和 Codex 一起工作",
 "comp.hintChat": "GPT-6.2 · 即时对话不计入共享额度",
 "comp.hintWork": "Work 仅在你允许时使用本地文件与桌面应用",
 "comp.hintCodex": "回车发送 · Shift+回车换行 · Esc 停止 · ⌘K 搜索",
 "sel.model": "模型", "sel.effort": "推理强度", "sel.sandbox": "沙箱", "sel.repo": "仓库",
 "model.leaving": "12 月 23 日下线",
+/* 第八轮（Mac 实拍）：两级 Codex 模型选择器。 */
+"picker.quickMode": "启用快速模式", "picker.selectModel": "选择模型",
+"picker.resetDefault": "重置为默认", "picker.effort": "强度",
+"picker.default": "默认", "picker.defaultSet": "推荐模型集",
+"picker.back": "返回",
+"effort.low": "低", "effort.medium": "中", "effort.high": "高", "effort.max": "极高",
+"sandbox.readOnly": "只读", "sandbox.workspaceWrite": "工作区写入", "sandbox.fullAccess": "完全访问",
 "panel.diff": "Diff", "panel.terminal": "终端", "panel.review": "审查", "panel.pr": "PR 评审",
 "panel.unstaged": "未暂存", "panel.staged": "已暂存",
 "panel.filesChanged": "个文件已更改", "panel.fileChanged": "个文件已更改",
@@ -275,6 +308,17 @@ export const I18N_ZH_CN: Record<I18nKey, string> = {
 "thread.saveEdit": "保存编辑", "thread.cancel": "取消",
 "thread.localOnly": "仅本地 — 编辑模拟 diff",
 "thread.approved": "已批准 — 正在运行测试。", "thread.denied": "已拒绝 — Codex 不会运行测试。",
+/* 第八轮（Mac 实拍）：行内 diff 汇总 + 提示行。 */
+"thread.filesEdited": "已编辑 {count} 个文件",
+"thread.showMoreFiles": "再显示 {count} 个文件",
+"thread.moreFilesNote": "……该变更集还有 {count} 个文件（名称未记录）",
+"thread.revert": "撤回", "thread.viewChanges": "查看变更",
+"thread.reverted": "已撤回更改（模拟）。",
+"notice.contextCompressed": "上下文已压缩 — 较早的对话已被摘要以节省空间",
+"notice.usageLimit": "你已达到使用上限",
+"menu.rename": "重命名", "menu.duplicate": "创建副本", "menu.archive": "归档",
+"menu.deleteThread": "删除对话",
+"share.title": "分享对话", "share.copyLink": "复制链接",
 "status.sharedQuota": "共享用量 · ChatGPT 与 Codex 共用同一额度 · 即时对话不计",
 "status.quotaLeft": "共享额度 · 剩余 62%",
 "status.sandbox": "沙箱：工作区可写",
@@ -335,6 +379,7 @@ export const I18N_ZH_CN: Record<I18nKey, string> = {
 "cmd.openFolder": "打开文件夹", "cmd.chats": "对话",
 "cmd.people": "联系人", "cmd.actions": "操作",
 "cmd.all": "全部", "cmd.space": "空间",
+"cmd.files": "文件", "cmd.text": "文本", "cmd.yourDot": "你的 Dot",
 "sched.newTask": "新建任务", "sched.noTasks": "暂无定时任务",
 "sched.noMatch": "没有符合筛选条件的任务",
 "sched.colTask": "任务", "sched.colNextRun": "下次运行", "sched.colScheduled": "已排程",
