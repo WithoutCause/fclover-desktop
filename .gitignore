@@ -9,6 +9,9 @@ mygo-upstream/
 # Generated frontend copy embedded by main.go (rebuilt by `bun run build:web`).
 codex-ui/dist/
 
+# Frontend dependencies (installed by `bun install`).
+codex-ui/node_modules/
+
 # Built binaries (rebuilt by `go build -o codex-ui .`).
 codex-ui/codex-ui
 codex-ui/codex-ui.exe

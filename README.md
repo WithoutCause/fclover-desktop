@@ -18,15 +18,21 @@
 ```
 codex-mygo-replica/
 ├── README.md                 # 本文件
-├── .gitignore                # 排除 mygo-upstream/、dist/、二进制、生成的预览
-├── gen_preview.py            # 由 frontend/ 生成两个单文件预览
+├── .gitignore                # 排除 mygo-upstream/、dist/、node_modules/、二进制、生成的预览
+├── gen_preview.py            # 由 codex-ui/dist/ 生成两个单文件预览
 └── codex-ui/                 # 复刻工程
     ├── main.go               # Go 入口：SetFrontend + NewWindow，零 Bind、零服务
     ├── go.mod / go.sum       # module codex-ui；mygo 用公开模块引用（见下）
-    ├── build.mjs             # 把 frontend/ 复制到 dist/（无打包器、无网络）
-    ├── package.json          # build:web / build 脚本
-    ├── frontend/             # 前端源码：index.html、styles.css、app.js、i18n.js
-    ├── dist/                 # 构建产物（frontend/ 的复制品，go:embed 嵌入二进制）
+    ├── build.mjs             # 跑 tsc --noEmit，再调 vite build 产出 dist/
+    ├── package.json          # build:web / build / typecheck / test / dev 脚本
+    ├── tsconfig.json         # strict 全开，jsx: react-jsx
+    ├── vite.config.ts        # root=frontend，base './'，outDir ../dist
+    ├── vitest.config.ts      # jsdom 环境，组件点击流程测试
+    ├── frontend/             # React + TypeScript 源码：index.html、src/main.tsx、
+    │                         # src/components/、src/data/mock.ts、src/i18n.ts、
+    │                         # src/index.css（26.1123 token 原样 + Tailwind v4）、src/store.tsx
+    ├── scripts/check-i18n.ts # 实测两种语言 key 数与 key 集一致
+    ├── dist/                 # 构建产物（index.html + assets/*.js/*.css，go:embed 嵌入二进制）
     └── codex-ui              # 已构建的 Linux 二进制（11 MB）
 ```
 
@@ -55,7 +61,8 @@ codex-mygo-replica/
 cd codex-ui
 export PATH=$HOME/.local/go/bin:$PATH   # 若 Go 装在 ~/.local/go
 
-bun run build:web     # 或 node build.mjs：把 frontend/ 复制到 dist/
+bun install               # 装 React / Vite / Tailwind 等依赖（只装一次）
+bun run build:web     # tsc --noEmit + vite build → dist/
 go build -o codex-ui .   # 构建二进制
 ./codex-ui            # 打开 Codex 窗口
 
@@ -353,6 +360,139 @@ beacon 26.901 的旧值。只改 `codex-ui/frontend/` 四个文件，Go 入口�
   mygo-upstream、无 dist、无二进制）拷到 `/tmp` 后 `go vet` +
   `go build` 通过，Linux/Windows/macOS 三平台二进制 11–12 MB。
 
+### 第六轮：前端用 React + TypeScript + Tailwind v4 重写、按 47 张登录后实拍校准（2026-12-05）
+
+本轮把前端从原生 HTML/CSS/JS 重写成 React（组件化），桌面壳 MyGo
+不动，`main.go`、`go.mod` 未动；用户已明确同意重写。只做本地重写
+和验证，不建仓、不推、不改远端。
+
+技术栈：React 19.3.1 + react-dom、TypeScript 7.0.2（`tsconfig`
+`strict: true` 全开、`jsx: react-jsx`）、Tailwind CSS v4.3.5（经
+`@tailwindcss/vite` 接进 Vite 8.4.1，CSS 里 `@import "tailwindcss"`）、
+vitest 5.1.2 + jsdom + @testing-library/react。构建仍是
+`bun run build:web`（先 `tsc --noEmit` 再 `vite build` → `dist/`）
++ `go build`；Vite `base: './'`，`dist/` 静态 serve 与
+`mygo://localhost` 都能加载。
+
+Token 不动：旧 `styles.css` 原样搬进 `src/index.css`（26.1123
+实测 token 的 `:root` `light-dark()` 单点定义仍是唯一事实来源），
+只在文件头加 Tailwind v4 前置：`@import "tailwindcss"`、
+`@custom-variant dark`、`@theme inline` 把已验证的 CSS 变量映射成
+主题 token（如 `--color-fg: var(--color-text)`、
+`--color-canvas: var(--color-surface)`、`--color-brand: var(--color-accent)`、
+圆角与字体同理）。**没有在 Tailwind 配置里重写任何 token 数值**；
+组件里布局、间距、字号优先用工具类，颜色/圆角/字体引用映射后的 token。
+
+组件（`codex-ui/frontend/src/components/`，每组件一个文件；mock
+数据集中在 `src/data/mock.ts`，状态集中在 `src/store.tsx`）：
+IconRail、Sidebar（含 Codex 产品切换器、新聊天/Dot、置顶/项目/最近）、
+ProductSwitcher、ChatHome、ChatThread、ChatView、WorkView、CodexView、
+CodexEmpty、CodexThread、Composer、ModelPicker、ModeSwitcher、Menu
+（Popover/外部点击关闭）、NavHistory、RightPanel、panels/DiffPanel、
+panels/TerminalPanel、panels/ReviewPanel、PRPanel、SimpleViews
+（Space/Finances/Dots/定时任务/Sites/Plugins）、SettingsView（27 子页）、
+CommandPalette、CustomizeDialog、StatusBar、App、Icons。入口仍是
+单个页面，React 挂载到 `index.html` 的 `#root`。
+
+i18n：只做 **zh-CN + en** 两种语言（用户 2026-12-05 改范围，删掉
+zh-TW、ja、ko、es、fr、de）。`src/i18n.ts` 里英文为事实来源，
+`I18nKey = keyof typeof I18N_EN`，中文用 `Record<I18nKey, string>`
+强制 key 集完全一致；实测 **en 314 个、zh-CN 314 个，key 集一致**
+（`node scripts/check-i18n.ts`）。语言切换在设置 → 通用页（中文 /
+English），默认跟随系统，中文系统默认 zh-CN。**语音功能只做中文 +
+英文**：语音设置页与 Composer 语音菜单里只列中文、英文两种。
+
+按 47 张登录后实拍校准（实拍为准，冲突处以实拍为准；依据为
+`~/workspace/codex-design-26.1123/guide/screens/logged-in-*.png`）：
+- 模型选择器：实拍证实 GPT-6.2 / GPT-6 / GPT-5.6，GPT-5.6 标注
+  “Leaving on December 23”（不是已退役）；Codex 默认
+  “GPT-6.2 Sol Light”，Work 默认 “GPT-6.1 Sol Light”，Chat 默认
+  GPT-6.2；“Medium”是思考力度档位不是模型名。选择器从第五轮的
+  slug（`gpt-6-sol-wm` 等）改回实拍证实的显示名，去掉“显示名未核实”
+  标注——模型显示名与 GPT-5.6 可用性现已核实，从未核实清单去掉
+  第 5、6 项（依据：logged-in-07b、03、30、08、29）。
+- 模式切换器：实拍证实只有 ChatGPT / Codex 两项，无 Work
+  （logged-in-04）。Work 保留为独立入口：ChatGPT 视图顶栏中央的
+  Chat / Work 分段开关（logged-in-07a/08/29）。
+- 深色主题：实拍证实 Background #181818、Foreground #FFFFFF
+  （logged-in-46/29/30）。Background #181818 与现有
+  `--app-color-background-surface` 深色值一致，不改 token；
+  Foreground #FFFFFF 是外观页的主题前景展示值，正文 token 仍为
+  样式表实测的 `#dcdcdc`（不同 token），不改 `--color-text`。
+- 更多菜单：Projects / Images / Health / Finances / Sites / Maps /
+  GPTs / Code Review（logged-in-10）；“Pull requests”从菜单去掉，
+  Code Review 打开 PR 评审面板。
+- 头像菜单：Show Pet / Invite a friend / Personalization / Profile /
+  Settings / Help / Log out（logged-in-45），无主题/语言项；主题与
+  语言切换改到设置里（外观：颜色模式；通用：语言）。默认主题从
+  light 改为 system（跟随系统，logged-in-15/46）。
+- 命令面板：新增组件，居中 “Search ChatGPT”，Quick actions /
+  Chats / Space 三节，底部 All / Actions / Chats / Space / People
+  过滤（logged-in-28）；侧边栏搜索图标与 ⌘K/Ctrl+K 打开。
+- 定时任务页：侧边栏 “+ New task” + “No scheduled tasks”，主区
+  Task / Next run / Scheduled 三列空表、“No tasks match your filters”、
+  右上 Search + “+ Add”（logged-in-44）。
+- 空状态：Chat “What’s on your mind today?” + “Ask ChatGPT” +
+  “Medium” 档位；Work “What should we work on?” + “Work with
+  ChatGPT” + Choose project / Files / Plugins + 5 小时用量横幅；
+  Codex “What should we build?” + “Do anything” + This computer /
+  Choose project + “Ask for approval” + 用量耗尽横幅
+  （logged-in-03/04/07a/08/29/30）。Codex 空状态的 4 个建议卡片
+  删掉——实拍空状态里没有。
+- Composer 发送/语音按钮改为蓝色（`#3a83f7`，`--color-accent`，
+  logged-in-03/04/07a/08/29/30），推翻第三、五轮“主按钮中性、不用
+  蓝色填充”的规则。
+- 侧边栏底部 Getting started 卡片：“Getting started”“0 of 4”进度条，
+  4 项可勾选（logged-in-04/07a/08/30）。
+- 设置：27 个子页，分 Account / App / Data & Privacy 三组；外观页
+  （颜色模式 System/Light/Dark 卡片、主题 ChatGPT、强调色 Blue、
+  Background #FFFFFF/#181818、Foreground #1A1C1F/#FFFFFF、字体
+  System）、账户页（无故 / zhang san / @shijieling /
+  shijieling123@gmail.com / Plus）、Git 页（分支前缀 `codex/`、合并
+  方式、强制推送、草稿 PR、评审交付、提交说明）、通知页、语音页
+  （中文/英文）、快捷键页按实拍做实内容；其余子页只显示标题 +
+  指南第 15 节已核实的副标题，不编细节。
+
+菜单 bug 修复（截图轮发现）：旧实现在 document 上挂点击监听，打开
+菜单的那次点击冒泡到 document 时立刻把菜单关掉。改成
+`usePopoverClose`：document `mousedown` 监听，忽略菜单内与触发按钮
+内的按下，点外部关闭；Esc 也关闭。验证：jsdom 点击流程测试
+（`src/components/__tests__/Menu.test.tsx`）5 项全部通过——打开后
+仍开着、点选项执行并关闭、点外部关闭、Esc 关闭、菜单内按下不关闭。
+本机无显示器、无无头浏览器，未做真机点击测试。
+
+文件清单：新增 `package.json`（重写）、`tsconfig.json`、
+`vite.config.ts`、`vitest.config.ts`、`build.mjs`（重写）、
+`frontend/index.html`（重写）、`frontend/src/` 全部（`main.tsx`、
+`index.css`、`i18n.ts`、`store.tsx`、`storage.ts`、`data/mock.ts`、
+`components/` 27 个文件、`components/__tests__/Menu.test.tsx`）、
+`scripts/check-i18n.ts`；改动 `gen_preview.py`、`README.md`、
+`.gitignore`（加 `node_modules/`）；删除旧前端
+`frontend/styles.css`、`frontend/app.js`、`frontend/i18n.js`
+（内容已分别并入 `src/index.css`、`src/components/`、`src/i18n.ts`）。
+`main.go`、`go.mod`、`go.sum`、`mygo-upstream/` 未动。
+
+验证（2026-12-05，本轮自查，全部通过）：
+`bun install`（99 个包）；`bun run build:web`（`tsc --noEmit` +
+vite build，`dist/index.html` + `assets/*.js` 350.39 kB /
+`*.css` 69.16 kB）；`bun run test`（Menu 测试 5/5）；
+`go vet ./...`、`go build -o codex-ui .`（Linux 二进制约 11 MB）；
+`dist/` 静态 serve 后 `/`、`/index.html`、JS、CSS 均为 200；
+`frontend/src/` grep 确认无 `fetch(`/`XMLHttpRequest`/`WebSocket`、
+无外部 http 链接、无象形 emoji（仅沿用旧版的 ✓/➜/✦ 文字符号）；
+`dist` bundle 里出现的 `fetch(`/`http://`/`https://` 全部是
+React/Vite 内部代码（模块预加载、React 错误链接、XML 命名空间常量、
+Tailwind 许可证注释），不是应用发起的网络请求；i18n 实测 en 314 /
+zh-CN 314、key 集一致；两个预览用 `python3 gen_preview.py` 重新
+生成（基于当前 `dist/` 内联单文件；完整版含 localStorage 2 次，
+聊天版 0 次，`__mem` 内存替换）。干净克隆验证：把工程（无
+node_modules、无 dist、无二进制、无 mygo-upstream）拷到 `/tmp` 后
+`bun install` + `bun run build:web` + `go vet` + `go build` 通过。
+
+仍未做：本机无显示器、无无头浏览器，无法做真机像素对照与真机点击
+测试；设置页除上述 7 页外只有标题+副标题；Work 空状态与 Codex
+线程/diff/终端/评审/PR 面板无带内容的新实拍，沿用第五轮假数据布局。
+
 ## 来源与未核实清单（第五轮，2026-12-04 夜）
 
 来源（拆解在旁聊完成，本仓库只复用其结论）：
@@ -384,8 +524,8 @@ OpenAI Sans 新增 Semibold 600；语义 token 从几十个膨胀到 602 个；
 Shell 从词标行 + 导航列表改成窄图标栏 + Codex 侧边栏；圆角基准与
 缩放、间距、工具栏、导航行、动效、diff 颜色、强调蓝未变。
 
-未核实清单（指南第 16 节 12 项，一律未写进正式 token 表，也不
-在本仓库的界面里当事实呈现）：
+未核实清单（指南第 16 节 12 项，第六轮后剩 10 项，一律未写进正式
+token 表，也不在本仓库的界面里当事实呈现）：
 1. 图标栏 CSS 宽度（JS 运行时计算；截图分隔线在 x=96 设备像素，
    但缩放比未知；前端保持 64px 近似值）。
 2. 线程内容默认宽度（`:root` 为 `none`；前端沿用 48rem 内容列，
@@ -393,16 +533,26 @@ Shell 从词标行 + 导航列表改成窄图标栏 + Codex 侧边栏；圆角�
 3. Composer 在桌面缩放下的渲染圆角（基准 4xl/单行 22px 已写入，
    ×1.25 渲染值未量）。
 4. 深色主题运行时覆盖值（只给了样式表 `:root` 默认值）。
-5. “GPT-6.2 Astra/Sol”“GPT-6.1”显示名（本地包 0 次，疑似服务端下发）。
-6. GPT-5.6 在 UI 里是否可用（slug 与预设仍在代码里，有授权门控与升级路径）。
-7. 语法高亮与终端 ANSI 配色（主样式表无 `--ansi-*` 定义）。
-8. 图标组件精确数量（资产目录 2,700 个 SVG 已数过，独立组件未逐个清点）。
-9. macOS 专属实测值（红绿灯、vibrancy、SF Pro 渲染；本机无 macOS）。
-10. 登录后各页几何尺寸（空状态、线程、diff 卡、设置、模型选择器、
-    命令面板、权限弹窗；需登录，未登录）。
-11. 侧边栏在 Linux 下的半透明/模糊行为（未测量合成器输出）。
-12. 深色模式各 token 的屏幕实测值（只给了 `light-dark()` 解析值，
-    未在深色实拍中验证）。
+5. 语法高亮与终端 ANSI 配色（主样式表无 `--ansi-*` 定义）。
+6. 图标组件精确数量（资产目录 2,700 个 SVG 已数过，独立组件未逐个清点）。
+7. macOS 专属实测值（红绿灯、vibrancy、SF Pro 渲染；本机无 macOS）。
+8. 登录后各页几何尺寸（有内容线程页、diff 卡、终端、评审/PR 面板、
+   权限弹窗；需真实跑任务，未拍到）。空状态、设置页、模型选择器、
+   命令面板、定时任务页、头像/更多菜单已由 2026-12-05 第二轮实拍
+   （47 张）核实，不在此项内。
+9. 侧边栏在 Linux 下的半透明/模糊行为（未测量合成器输出）。
+10. 深色模式各 token 的屏幕实测值（只给了 `light-dark()` 解析值，
+    未在深色实拍中逐 token 验证；外观页 Background #181818 已由
+    logged-in-46 核实）。
+
+已从清单去掉（第六轮，2026-12-05 第二轮实拍核实）：
+- 原第 5 项“GPT-6.2 Astra/Sol”“GPT-6.1”显示名：模型选择器实拍
+  （logged-in-07b）列出 GPT-6.2 / GPT-6 / GPT-5.6；Codex 默认
+  “GPT-6.2 Sol Light”、Work 默认 “GPT-6.1 Sol Light”
+  （logged-in-03/30/08/29）。注意“GPT-6.2 Astra”全名从未在实拍
+  UI 里出现，本仓库不用它。
+- 原第 6 项 GPT-5.6 在 UI 里是否可用：选择器里有 GPT-5.6，标注
+  “Leaving on December 23”——可用但 12 月 23 日下线，“已退役”是错的。
 
 ## 依据
 
@@ -413,9 +563,11 @@ Shell 从词标行 + 导航列表改成窄图标栏 + Codex 侧边栏；圆角�
 codex-design.beacon.host（26.901，旧构建）只作旧版样式参考，不再是最新
 依据。第五轮起，token 的最新依据是 26.1123 实测拆解（见上文“来源与
 未核实清单”），左侧结构的最新依据是用户真实截图
-`workspace/user/media_library/image/image.png`。界面里的模型名自第五
-轮起用包内实测的 slug（`gpt-6-sol-wm`、`gpt-6-astra`、`gpt-5.6-sol`、
-`gpt-5.6-terra`），并标“显示名未核实（服务端下发）”；线程、文件、
+`workspace/user/media_library/image/image.png`。第六轮起，界面里的
+模型名改用 2026-12-05 登录后实拍证实的显示名（GPT-6.2 / GPT-6 /
+GPT-5.6，Codex 默认 GPT-6.2 Sol Light，Work 默认 GPT-6.1 Sol Light），
+不再用第五轮的包内 slug；空状态、设置页、命令面板、定时任务页、
+头像/更多菜单以 47 张登录后实拍为准（见第六轮清单）。线程、文件、
 diff、终端输出均为虚构的假数据。
 
 ## 明确不做的事

@@ -1,0 +1,474 @@
+import type { I18nKey } from "../i18n";
+
+/* All mock data for the UI-only replica, in one typed module.
+   No network, no backend: everything rendered is hard-coded here.
+   Model display names are the verified ones from the 2026-12-04/05
+   logged-in screenshots (guide §12/§15): the picker lists GPT-6.2 /
+   GPT-6 / GPT-5.6 ("Leaving on December 23"); Codex defaults to
+   "GPT-6.2 Sol Light", Work to "GPT-6.1 Sol Light". "GPT-6.2 Astra"
+   as a full display name never appears in the real UI and is not used.
+   Thread titles, file names, diffs and terminal output are invented
+   sample content, as in previous rounds. */
+
+export type BaseModel = "GPT-6.2" | "GPT-6" | "GPT-5.6";
+
+export interface ModelOption {
+  id: BaseModel;
+  label: string;
+  leaving?: boolean;
+}
+
+/* Verified by logged-in-07b-model-picker.png. */
+export const MODELS: ModelOption[] = [
+  { id: "GPT-6.2", label: "GPT-6.2" },
+  { id: "GPT-6", label: "GPT-6" },
+  { id: "GPT-5.6", label: "GPT-5.6", leaving: true }
+];
+
+/* Composer label per view for each picked base model. The "Sol Light"
+   suffix is only verified for GPT-6.2 in Codex (logged-in-03) and
+   GPT-6.1 in Work (logged-in-05/08); other picks show the base name. */
+export const MODEL_LABELS: Record<BaseModel, { chat: string; codex: string; work: string }> = {
+  "GPT-6.2": { chat: "GPT-6.2", codex: "GPT-6.2 Sol Light", work: "GPT-6.2" },
+  "GPT-6": { chat: "GPT-6", codex: "GPT-6", work: "GPT-6" },
+  "GPT-5.6": { chat: "GPT-5.6", codex: "GPT-5.6", work: "GPT-5.6" }
+};
+
+export const CODEX_DEFAULT_MODEL = "GPT-6.2 Sol Light";
+export const WORK_DEFAULT_MODEL = "GPT-6.1 Sol Light";
+export const CHAT_DEFAULT_MODEL: BaseModel = "GPT-6.2";
+
+/* Voice is Chinese + English only (user scope, 2026-12-05). */
+export const VOICE_LANGS: { code: "zh" | "en"; label: string }[] = [
+  { code: "zh", label: "中文" },
+  { code: "en", label: "English" }
+];
+
+/* ================= ChatGPT recents (Chat + Work mixed) ================= */
+export interface ChatRecent {
+  id: string;
+  title: string;
+  kind: "chat" | "work";
+  pinned: boolean;
+  time: string;
+  model: string;
+}
+
+export const CHAT_RECENTS: ChatRecent[] = [
+  { id: "c1", title: "GPT-6.2 vs GPT-6 — coding agents", kind: "chat", pinned: true, time: "Today · 21:52", model: "GPT-6.2" },
+  { id: "c2", title: "AI coding assistants — Q4 research brief", kind: "work", pinned: true, time: "Today · 20:14", model: "GPT-6" },
+  { id: "c3", title: "Explain the new shared quota to me", kind: "chat", pinned: false, time: "Today · 18:03", model: "GPT-6.2" },
+  { id: "c4", title: "Q3 spend review — slides draft", kind: "work", pinned: false, time: "Yesterday", model: "GPT-6.2" },
+  { id: "c5", title: "Plan a Tokyo trip in April", kind: "chat", pinned: false, time: "Yesterday", model: "GPT-5.6" },
+  { id: "c6", title: "Home renovation budget — spreadsheet", kind: "work", pinned: false, time: "Dec 2", model: "GPT-6" }
+];
+
+/* ================= Chat conversation ================= */
+export interface IUCard {
+  title: string;
+  badge: string;
+  cols: [string, string];
+  rows: [string, string, string][];
+  winCol: 1 | 2;
+  bars: { label: string; val: string; pct: number; cls: string }[];
+  note: string;
+}
+
+export type ChatMessage =
+  | { id: string; role: "user"; time?: string; text: string }
+  | { id: string; role: "agent"; time?: string; model?: string; text: string; iu?: IUCard; image?: boolean }
+  | { id: string; role: "research"; steps: { text: string; state: "done" | "now" | "todo" }[] };
+
+export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
+  {
+    id: "m1", role: "user", time: "21:52",
+    text: "GPT-6.2 和 GPT-6 做编码助手有什么区别？如果每天跑 2 小时，一个月大概用多少 token？"
+  },
+  {
+    id: "m2", role: "agent", time: "21:52", model: "GPT-6.2",
+    text: "简单说：GPT-6.2 是全能主力，GPT-6 是为长任务和深度推理调校的版本。两者都能跑 Codex，但分工不同：",
+    iu: {
+      title: "GPT-6.2 vs GPT-6 — coding agents",
+      badge: "Intelligent UI",
+      cols: ["GPT-6.2", "GPT-6"],
+      rows: [
+        ["Best for", "Everyday coding, fast iteration", "Long-running tasks, deep reasoning"],
+        ["Context", "500K tokens", "1M tokens"],
+        ["Reasoning", "Balanced, low latency", "Extended reasoning by default"],
+        ["In Codex", "Default for threads", "Pick it for refactors & reviews"]
+      ],
+      winCol: 2,
+      bars: [
+        { label: "Input / month", val: "21.4M", pct: 82, cls: "" },
+        { label: "Cache reads", val: "12.1M", pct: 46, cls: "alt" },
+        { label: "Output / month", val: "7.8M", pct: 30, cls: "" }
+      ],
+      note: "Estimate for 2 h/day of agent coding, 22 working days. Reasoning tokens count as output."
+    }
+  },
+  { id: "m3", role: "user", time: "21:54", text: "把结论画成一张图给我" },
+  {
+    id: "m4", role: "agent", time: "21:54", model: "GPT-6.2",
+    text: "画好了 — GPT-6.2 适合日常高频任务，GPT-6 适合长推理。图里是按每天 2 小时估算的月用量。",
+    image: true
+  }
+];
+
+export const CHAT_EMPTY_SUGGESTIONS: { t: string; d: string; p: string }[] = [
+  { t: "home.sugg1t", d: "home.sugg1d", p: "Compare GPT-6.2 and GPT-6 for a coding agent, with a table." },
+  { t: "home.sugg2t", d: "home.sugg2d", p: "Research the top AI coding assistants for Q4 and draft a brief." },
+  { t: "home.sugg3t", d: "home.sugg3d", p: "Explain how the shared ChatGPT and Codex token quota works since December." }
+];
+
+/* ================= Work view ================= */
+export interface WorkDeliverable {
+  id: string;
+  ico: string;
+  icoText: string;
+  title: string;
+  meta: string;
+  detailTitle: string;
+  detailTag: string;
+  detailTable?: string[][];
+  detail: string;
+}
+
+export const WORK_DELIVERABLES: WorkDeliverable[] = [
+  {
+    id: "doc", ico: "doc", icoText: "Doc", title: "Q4 coding-assistant brief",
+    meta: "Document · 12 pages · Updated today",
+    detailTitle: "Q4 coding-assistant brief — Document",
+    detailTag: "Doc · 12 pages",
+    detail: "Executive summary\n\nWe evaluated six coding assistants on agentic tasks (multi-file edits, test repair, PR review) over three weeks. GPT-6 led on long-horizon refactors; GPT-6.2 was fastest for day-to-day iteration and cheapest per completed task.\n\nRecommendation: GPT-6.2 as the daily default, GPT-6 for refactors, reviews and anything over ~30 minutes of agent work."
+  },
+  {
+    id: "sheet", ico: "sheet", icoText: "XLS", title: "Vendor pricing comparison",
+    meta: "Spreadsheet · 6 vendors · Updated today",
+    detailTitle: "Vendor pricing comparison — Spreadsheet",
+    detailTag: "Sheet · 6 rows",
+    detailTable: [
+      ["Vendor", "Model", "Input / 1M", "Output / 1M"],
+      ["OpenAI", "GPT-6.2", "$1.20", "$6.00"],
+      ["OpenAI", "GPT-6", "$2.00", "$10.00"],
+      ["SubQ", "Savant 1.4", "$0.10", "$0.50"],
+      ["MiniMax", "M4", "$0.80", "$3.10"],
+      ["Z.ai", "GLM 5.4", "$1.40", "$4.40"],
+      ["Alibaba", "Qwen4-35B", "$0.06", "$0.36"]
+    ],
+    detail: "Prices are list prices as of Dec 4, 2026. Cached input is cheaper everywhere — see the notes column in the full sheet."
+  },
+  {
+    id: "slides", ico: "slides", icoText: "Deck", title: "Q4 recommendations deck",
+    meta: "Slides · 14 slides · Updated yesterday",
+    detailTitle: "Q4 recommendations deck — Slides",
+    detailTag: "Slides · 14 slides",
+    detail: "1.  Why we re-evaluated (shared quota changes the math)\n2.  Method — 3 weeks, 6 assistants, 40 tasks\n3.  GPT-6.2 vs GPT-6 — where each one wins\n4.  Cost per completed task\n5.  Recommendation & rollout plan"
+  },
+  {
+    id: "site", ico: "site", icoText: "Site", title: "Interactive comparison site",
+    meta: "Site · Published · 214 views",
+    detailTitle: "Interactive comparison site — Site",
+    detailTag: "Site · Published",
+    detail: "A one-page interactive site built from the brief: model picker, cost calculator and the full comparison table. Published to your workspace Sites; link is shareable inside the org.\n\nPreview: hero + comparison table + calculator. (Mock preview — the real site opens in the built-in browser.)"
+  }
+];
+
+/* ================= Codex threads ================= */
+export type DiffLineType = "ctx" | "add" | "del";
+
+export type ThreadMessage =
+  | { id: string; role: "user"; time?: string; text: string }
+  | { id: string; role: "agent"; time?: string; text: string }
+  | { id: string; role: "plan"; steps: { text: string; state: "done" | "now" | "todo" }[] }
+  | { id: string; role: "tool"; name: string; icon: "term" | "file" | "edit"; cmd: string; status: string; output: string }
+  | { id: string; role: "diff"; file: string; status: string; add: number; del: number; startOld: number; startNew: number; lines: { t: DiffLineType; s: string }[] }
+  | { id: string; role: "approval"; text: string; state: "approved" | "denied" | null };
+
+export interface CodexThread {
+  id: string;
+  title: string;
+  project: string;
+  branch: string;
+  status: "running" | "ready" | "needs-input";
+  statusLabel: string;
+  time: string;
+  tokens: string;
+  diffAdd: number;
+  diffDel: number;
+  messages: ThreadMessage[];
+  diffFiles: { file: string; status: string; add: number; del: number }[];
+  terminal: string;
+  review: { sev: string; cls: string; text: string; file: string }[];
+}
+
+export const MOCK_THREADS: CodexThread[] = [
+  {
+    id: "t1",
+    title: "Add rate limiting to /api/chat",
+    project: "codex-ui",
+    branch: "feat/rate-limit",
+    status: "running",
+    statusLabel: "Running",
+    time: "2m ago",
+    tokens: "12,480 tokens",
+    diffAdd: 101,
+    diffDel: 1,
+    messages: [
+      { id: "t1m1", role: "user", time: "21:41", text: "Add rate limiting to the /api/chat endpoint. 100 requests per minute per API key, return 429 with a Retry-After header when exceeded. Add tests." },
+      {
+        id: "t1m2", role: "plan",
+        steps: [
+          { text: "Find the /api/chat handler and its auth middleware", state: "done" },
+          { text: "Add a token-bucket limiter keyed by API key", state: "done" },
+          { text: "Return 429 + Retry-After on overflow", state: "done" },
+          { text: "Add unit + integration tests", state: "now" },
+          { text: "Run pnpm test and fix failures", state: "todo" }
+        ]
+      },
+      { id: "t1m3", role: "tool", name: "shell", icon: "term", cmd: "rg -n \"api/chat\" src --type ts", status: "done · 0.4s", output: "src/server/routes.ts:42  router.post(\"/api/chat\", auth, chatHandler)\nsrc/server/chat.ts:18  export async function chatHandler(req, res) {" },
+      { id: "t1m4", role: "tool", name: "read", icon: "file", cmd: "src/server/chat.ts", status: "done", output: "18  export async function chatHandler(req, res) {\n19    const { messages } = req.body;\n20    const stream = await model.chat(messages);\n21    res.json({ stream });\n22  }" },
+      { id: "t1m5", role: "tool", name: "edit", icon: "edit", cmd: "src/server/ratelimit.ts", status: "done", output: "Created src/server/ratelimit.ts (+38 lines)\nWired checkLimit into the chat route" },
+      {
+        id: "t1m6", role: "diff", file: "src/server/ratelimit.ts", status: "M", add: 38, del: 0, startOld: 1, startNew: 1,
+        lines: [
+          { t: "ctx", s: " export const WINDOW_MS = 60_000;" },
+          { t: "add", s: "+export const MAX_REQUESTS = 100;" },
+          { t: "add", s: "+export const buckets = new Map<string, { count: number; resetAt: number }>();" },
+          { t: "ctx", s: " " },
+          { t: "add", s: "+export function checkLimit(apiKey: string): { ok: boolean; retryAfter?: number } {" },
+          { t: "add", s: "+  const now = Date.now();" },
+          { t: "add", s: "+  const b = buckets.get(apiKey) ?? { count: 0, resetAt: now + WINDOW_MS };" },
+          { t: "add", s: "+  if (now > b.resetAt) { b.count = 0; b.resetAt = now + WINDOW_MS; }" },
+          { t: "add", s: "+  b.count += 1; buckets.set(apiKey, b);" },
+          { t: "add", s: "+  if (b.count > MAX_REQUESTS) return { ok: false, retryAfter: Math.ceil((b.resetAt - now) / 1000) };" },
+          { t: "add", s: "+  return { ok: true };" },
+          { t: "add", s: "+}" }
+        ]
+      },
+      { id: "t1m7", role: "approval", text: "Codex wants to run `pnpm test` in the worktree. It can read files and run tests, but cannot touch files outside the workspace.", state: null },
+      { id: "t1m8", role: "agent", time: "21:42", text: "Limiter is in place and wired into the chat route — over-limit requests now get a 429 with `Retry-After`. Writing the tests next, then I'll run the suite." }
+    ],
+    diffFiles: [
+      { file: "src/server/ratelimit.ts", status: "A", add: 38, del: 0 },
+      { file: "src/server/routes.ts", status: "M", add: 6, del: 1 },
+      { file: "src/server/ratelimit.test.ts", status: "A", add: 57, del: 0 }
+    ],
+    terminal: "<span class=\"prompt\">➜ codex-ui</span> git:(feat/rate-limit) pnpm test src/server/ratelimit.test.ts\n\n<span class=\"pass\">✓</span> allows 100 requests inside the window\n<span class=\"pass\">✓</span> returns 429 with Retry-After on request 101\n<span class=\"pass\">✓</span> resets the bucket after the window elapses\n<span class=\"pass\">✓</span> isolates buckets per API key\n\n<span class=\"pass\">4 passed</span> · 0 failed · 1.2s\n<span class=\"prompt\">➜ codex-ui</span> git:(feat/rate-limit) <span class=\"cursor\"></span>",
+    review: [
+      { sev: "P0", cls: "ok", text: "No issues found in the limiter logic.", file: "src/server/ratelimit.ts" },
+      { sev: "P1", cls: "p1", text: "Consider a shared store (Redis) if the API runs on more than one instance.", file: "src/server/ratelimit.ts:6" },
+      { sev: "OK", cls: "ok", text: "Tests cover the 429 path and the reset path.", file: "src/server/ratelimit.test.ts" }
+    ]
+  },
+  {
+    id: "t2",
+    title: "Fix flaky auth tests",
+    project: "api-server",
+    branch: "fix/flaky-auth",
+    status: "ready",
+    statusLabel: "Ready",
+    time: "1h ago",
+    tokens: "8,204 tokens",
+    diffAdd: 14,
+    diffDel: 10,
+    messages: [
+      { id: "t2m1", role: "user", time: "20:15", text: "The auth tests fail about one time in five on CI. Find the race and fix it." },
+      { id: "t2m2", role: "agent", time: "20:31", text: "Found it — the token refresh test shared a single in-memory store across parallel test files. I gave each file its own store and the suite is green 20/20 runs locally." },
+      { id: "t2m3", role: "tool", name: "shell", icon: "term", cmd: "pnpm test src/auth --run-in-band", status: "done · 3.1s", output: "Test Files  3 passed (3)\n     Tests  27 passed (27)" }
+    ],
+    diffFiles: [
+      { file: "src/auth/store.test.ts", status: "M", add: 12, del: 9 },
+      { file: "vitest.config.ts", status: "M", add: 2, del: 1 }
+    ],
+    terminal: "<span class=\"prompt\">➜ api-server</span> git:(fix/flaky-auth) pnpm test src/auth\n\n<span class=\"pass\">✓</span> 27 passed · 0 failed · 3.1s\n<span class=\"prompt\">➜ api-server</span> git:(fix/flaky-auth) <span class=\"cursor\"></span>",
+    review: [{ sev: "OK", cls: "ok", text: "Race fixed; no new issues.", file: "src/auth/store.test.ts" }]
+  },
+  {
+    id: "t3",
+    title: "Refactor token counter",
+    project: "codex-ui",
+    branch: "refactor/tokens",
+    status: "needs-input",
+    statusLabel: "Needs input",
+    time: "3h ago",
+    tokens: "5,910 tokens",
+    diffAdd: 0,
+    diffDel: 0,
+    messages: [
+      { id: "t3m1", role: "user", time: "18:02", text: "Refactor the token counter so the UI and the CLI share one implementation." },
+      { id: "t3m2", role: "agent", time: "18:20", text: "I can move it into `packages/token-count`, but that changes the CLI's import path. Do you want me to keep a re-export in the old location for backwards compatibility, or break it cleanly?" }
+    ],
+    diffFiles: [],
+    terminal: "<span class=\"prompt\">➜ codex-ui</span> git:(refactor/tokens) pnpm --filter token-count build\n\n<span class=\"prompt\">›</span> waiting for input…\n<span class=\"prompt\">➜ codex-ui</span> git:(refactor/tokens) <span class=\"cursor\"></span>",
+    review: [{ sev: "P1", cls: "p1", text: "Waiting on your call about the backwards-compatible re-export.", file: "packages/token-count" }]
+  }
+];
+
+export const PR_DATA = {
+  title: "Add rate limiting to /api/chat",
+  meta: "#142 · codex-ui · feat/rate-limit → main · +101 −1 · 3 files",
+  comments: [
+    { sev: "P1", cls: "p1", who: "Mira", text: "The in-memory bucket won't survive a restart or a second instance. Fine for now, but track a Redis follow-up before this ships to prod.", file: "src/server/ratelimit.ts:6" },
+    { sev: "OK", cls: "ok", who: "Kai", text: "429 path and Retry-After header look right, and the tests cover the boundary at exactly 100 requests.", file: "src/server/ratelimit.test.ts" }
+  ]
+};
+
+export const REPO_BRANCHES: Record<string, string> = { "codex-ui": "feat/rate-limit", "api-server": "fix/flaky-auth", "mygo-replica": "feat/ui" };
+
+/* ================= Screenshot sidebar (Codex, 2026-12-04 user screenshot) ================= */
+/* Thread titles are mock data copied from the user's screenshot; like the
+   MOCK threads they are data, not UI copy, so they are not translated. */
+export const SIDEBAR_THREADS: Record<string, { title: string; project: string; branch: string }> = {
+  "pin-migrate": { title: "*迁移脚本", project: "mlms", branch: "main" },
+  "pin-anomaly": { title: "异常比对", project: "mlms", branch: "main" },
+  "pin-expiry": { title: "那首页那个「近30过期」和「月度计划完成情况」", project: "mlms", branch: "main" },
+  "vk-report": { title: "调研一下 github 上的 codex，输出一个报告", project: "vibekanban研究", branch: "main" },
+  "vk-memory": { title: "codex 中的记忆是怎么存的？", project: "vibekanban研究", branch: "main" },
+  "vk-compare": { title: "比对一下现在的 workbench 和 vibe-kanban 的区别", project: "vibekanban研究", branch: "main" },
+  "vk-read": { title: "先阅读 vibe-kanban 的研究报告，看看是否需要调整", project: "vibekanban研究", branch: "main" }
+};
+
+export const SIDEBAR_FOLDERS: { id: string; title: string; section: "pinned" | "projects"; open: boolean; threads: string[] }[] = [
+  { id: "mlms", title: "mlms", section: "pinned", open: false, threads: [] },
+  { id: "vibekanban", title: "vibekanban研究", section: "projects", open: true, threads: ["vk-report", "vk-memory", "vk-compare", "vk-read"] },
+  { id: "osqc", title: "osqc", section: "projects", open: false, threads: [] },
+  { id: "yageer-boot", title: "yageer-boot", section: "projects", open: false, threads: [] },
+  { id: "head-swap", title: "head-swap", section: "projects", open: false, threads: [] },
+  { id: "fclover_v2", title: "fclover_v2", section: "projects", open: false, threads: [] },
+  { id: "head-swap-2", title: "head-swap", section: "projects", open: false, threads: [] }
+];
+
+export const PINNED_THREADS = ["pin-migrate", "pin-anomaly", "pin-expiry"];
+
+/* ================= Customize panel ================= */
+export const CUSTOMIZE_DATA: { key: "plugins" | "skills" | "integrations"; items: { name: string; desc: string; on: boolean }[] }[] = [
+  {
+    key: "plugins",
+    items: [
+      { name: "GitHub", desc: "Repos, PRs and issues", on: true },
+      { name: "Linear", desc: "Issues and cycles", on: true },
+      { name: "Figma", desc: "Design files and frames", on: false },
+      { name: "1Password", desc: "Sign in to websites", on: true }
+    ]
+  },
+  {
+    key: "skills",
+    items: [
+      { name: "Code review", desc: "Review diffs for correctness", on: true },
+      { name: "Test repair", desc: "Fix failing tests", on: false },
+      { name: "Docs writer", desc: "Write and update docs", on: false }
+    ]
+  },
+  {
+    key: "integrations",
+    items: [
+      { name: "GitHub", desc: "Connected · codex-ui", on: true },
+      { name: "Slack", desc: "Connected · workspace", on: false },
+      { name: "Linear", desc: "Connected · team", on: true }
+    ]
+  }
+];
+
+/* ================= Explore tools grid ================= */
+export type ExploreView = "codex" | "chat" | "plugins" | "space" | "finances" | "sites" | "dots" | "scheduled";
+export const EXPLORE_TOOLS: { id: string; label?: string; labelKey?: I18nKey; view: ExploreView }[] = [
+  { id: "codex", label: "Codex", view: "codex" },
+  { id: "images", label: "Images", view: "chat" },
+  { id: "plugins", labelKey: "nav.plugins", view: "plugins" },
+  { id: "space", labelKey: "nav.space", view: "space" },
+  { id: "finance", labelKey: "nav.finances", view: "finances" },
+  { id: "sites", labelKey: "nav.sites", view: "sites" },
+  { id: "health", labelKey: "explore.health", view: "dots" },
+  { id: "projects", labelKey: "sec.projects", view: "space" },
+  { id: "scheduled", labelKey: "nav.scheduled", view: "scheduled" }
+];
+
+/* ================= Getting started (logged-in-04/07a/08/30) ================= */
+export const GETTING_STARTED: { key: I18nKey; icon: "daily" | "linear" | "github" | "drive" }[] = [
+  { key: "getting.daily", icon: "daily" },
+  { key: "getting.linear", icon: "linear" },
+  { key: "getting.triage", icon: "github" },
+  { key: "getting.review", icon: "drive" }
+];
+
+/* ================= Settings navigation (guide §15) ================= */
+/* Groups and order follow logged-in-13..27 and 31..43; the left nav in
+   logged-in-46 shows the same grouping (Account / App / Data & Privacy). */
+export type SettingsPageId =
+  | "account" | "parental" | "trusted" | "usage" | "giftcard"
+  | "general" | "appearance" | "notifications" | "voice" | "configuration"
+  | "personalization" | "minipets" | "shortcuts"
+  | "import" | "archived" | "device-storage" | "data-controls" | "plugins"
+  | "passwords" | "computer-use" | "browser" | "cloud-computer" | "hooks"
+  | "connections" | "codex-cloud" | "code-review" | "git" | "worktrees";
+
+export const SETTINGS_NAV: { group: "settings.account" | "settings.app" | "settings.dataPrivacy"; pages: { id: SettingsPageId; titleKey: I18nKey }[] }[] = [
+  {
+    group: "settings.account",
+    pages: [
+      { id: "account", titleKey: "settings.account" },
+      { id: "parental", titleKey: "set.parental" },
+      { id: "trusted", titleKey: "set.trustedTitle" },
+      { id: "usage", titleKey: "set.usage" },
+      { id: "giftcard", titleKey: "set.giftCardTitle" }
+    ]
+  },
+  {
+    group: "settings.app",
+    pages: [
+      { id: "general", titleKey: "set.general" },
+      { id: "appearance", titleKey: "set.appearance" },
+      { id: "notifications", titleKey: "set.notifications" },
+      { id: "voice", titleKey: "set.voice" },
+      { id: "configuration", titleKey: "set.configuration" },
+      { id: "personalization", titleKey: "set.personalization" },
+      { id: "minipets", titleKey: "set.miniPets" },
+      { id: "shortcuts", titleKey: "set.shortcuts" }
+    ]
+  },
+  {
+    group: "settings.dataPrivacy",
+    pages: [
+      { id: "import", titleKey: "set.import" },
+      { id: "archived", titleKey: "set.archived" },
+      { id: "device-storage", titleKey: "set.deviceStorage" },
+      { id: "data-controls", titleKey: "set.dataControls" },
+      { id: "plugins", titleKey: "nav.plugins" },
+      { id: "passwords", titleKey: "set.passwords" },
+      { id: "computer-use", titleKey: "set.computerUse" },
+      { id: "browser", titleKey: "set.browser" },
+      { id: "cloud-computer", titleKey: "set.cloudComputer" },
+      { id: "hooks", titleKey: "set.hooks" },
+      { id: "connections", titleKey: "set.connections" },
+      { id: "codex-cloud", titleKey: "set.codexCloud" },
+      { id: "code-review", titleKey: "more.codeReview" },
+      { id: "git", titleKey: "set.git" },
+      { id: "worktrees", titleKey: "set.worktrees" }
+    ]
+  }
+];
+
+/* Keyboard shortcuts page (logged-in-21 + File menu, logged-in-12). */
+export const SHORTCUTS: { labelKey: I18nKey; keys: string }[] = [
+  { labelKey: "nav.newChat", keys: "Ctrl+N" },
+  { labelKey: "set.newTempChat", keys: "Ctrl+Shift+N" },
+  { labelKey: "set.newWindow", keys: "" },
+  { labelKey: "set.openFolder", keys: "Ctrl+O" },
+  { labelKey: "set.close", keys: "Ctrl+W" },
+  { labelKey: "misc.settings", keys: "Ctrl+," },
+  { labelKey: "set.quit", keys: "Ctrl+Q" }
+];
+
+export const SHORTCUT_CATEGORIES: I18nKey[] = [
+  "set.scAll", "set.scChat", "set.scVoice", "set.scDots", "set.scNav",
+  "set.scBrowsers", "set.scDocs", "set.scCoding", "set.scOther"
+];
+
+/* Account page values as shown in logged-in-13-settings-account.png. */
+export const ACCOUNT_PROFILE = {
+  displayName: "无故",
+  name: "zhang san",
+  username: "@shijieling",
+  email: "shijieling123@gmail.com",
+  plan: "Plus"
+};

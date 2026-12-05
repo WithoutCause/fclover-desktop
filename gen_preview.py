@@ -1,61 +1,61 @@
 #!/usr/bin/env python3
-"""Regenerate the two single-file previews from codex-ui/frontend/.
+"""Regenerate the two single-file previews from the React build output.
 
-- codex-ui-preview.html: full version, inlines styles.css + i18n.js + app.js
-  verbatim (localStorage kept, as the Go build uses it).
-- codex-ui-preview-widget.html: chat-widget version; same content, but every
-  localStorage access is replaced with an in-memory __mem object, because the
-  chat widget refuses to render files containing the literal "localStorage".
-  Replacement rules (same as the previous round):
-    "use strict"; (first occurrence, i.e. i18n.js) -> "use strict"; var __mem = {};
-    try { localStorage.setItem("codex-theme", mode); } catch (e) { /* local only */ }
-      -> __mem["codex-theme"] = mode;
-    const saved = localStorage.getItem("codex-theme");
-      -> const saved = __mem["codex-theme"] || null;
-    const saved = localStorage.getItem("codex-lang");
-      -> const saved = __mem["codex-lang"] || null;
-    try { localStorage.setItem("codex-lang", code); } catch (e) { /* ignore */ }
-      -> __mem["codex-lang"] = code;
+The frontend is React + Vite now, so the previews are built from
+codex-ui/dist/ (index.html + assets/*.js/*.css), inlined into one file:
+
+- codex-ui-preview.html: full version; the bundle is inlined verbatim
+  (localStorage kept, as the Go build uses it).
+- codex-ui-preview-widget.html: chat-widget version; same content, but
+  every localStorage access is replaced with an in-memory __mem object,
+  because the chat widget refuses to render files containing the literal
+  "localStorage". The bundle (storage.ts, minified) only touches
+  localStorage in two places:
+    localStorage.getItem(k)  -> __mem[k] ?? null
+    localStorage.setItem(k, v) -> __mem[k] = v
+  with `var __mem = {};` prepended to the module script. The script asserts
+  the widget file contains zero occurrences of "localStorage".
+
+The script rebuilds dist first (bun run build:web) so the previews always
+match the current build.
 """
+import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / "workspace" / "codex-mygo-replica"
-FE = ROOT / "codex-ui" / "frontend"
+APP = ROOT / "codex-ui"
+DIST = APP / "dist"
 
 
 def build() -> str:
-    html = (FE / "index.html").read_text()
-    css = (FE / "styles.css").read_text()
-    i18n = (FE / "i18n.js").read_text()
-    app = (FE / "app.js").read_text()
-    assert '<link rel="stylesheet" href="styles.css">' in html
-    assert '<script src="i18n.js"></script>' in html
-    assert '<script src="app.js"></script>' in html
-    html = html.replace('<link rel="stylesheet" href="styles.css">', "<style>\n" + css + "\n</style>")
-    html = html.replace('<script src="i18n.js"></script>', "<script>\n" + i18n + "\n</script>")
-    html = html.replace('<script src="app.js"></script>', "<script>\n" + app + "\n</script>")
-    assert "styles.css" not in html.split("<style>")[0] or True
-    assert '<script src=' not in html and '<link rel="stylesheet"' not in html
-    # verbatim checks: the frontend files must appear unchanged inside the preview
-    assert css in html and i18n in html and app in html, "frontend content not verbatim in preview"
+    subprocess.run(["bun", "run", "build:web"], cwd=APP, check=True)
+    html = (DIST / "index.html").read_text()
+    js_files = sorted((DIST / "assets").glob("*.js"))
+    css_files = sorted((DIST / "assets").glob("*.css"))
+    assert len(js_files) == 1 and len(css_files) == 1, f"expected one js + one css asset, got {js_files} {css_files}"
+    js = js_files[0].read_text()
+    css = css_files[0].read_text()
+    script_re = re.compile(r'<script type="module" crossorigin src="\./assets/[^"]+\.js"></script>')
+    link_re = re.compile(r'<link rel="stylesheet" crossorigin href="\./assets/[^"]+\.css">')
+    assert script_re.search(html) and link_re.search(html), "dist/index.html asset tags not as expected"
+    # Use callables so backslashes in the bundle are inserted literally
+    # (re.sub would interpret \u etc. in a plain replacement string).
+    html = script_re.sub(lambda _: "<script type=\"module\">\n" + js + "\n</script>", html, count=1)
+    html = link_re.sub(lambda _: "<style>\n" + css + "\n</style>", html, count=1)
+    assert '<script type="module" src=' not in html and '<link rel="stylesheet"' not in html
+    assert js in html and css in html, "dist content not verbatim in preview"
     return html
 
 
 def to_widget(full: str) -> str:
-    w = full.replace('"use strict";', '"use strict"; var __mem = {};', 1)
-    w = w.replace(
-        'try { localStorage.setItem("codex-theme", mode); } catch (e) { /* local only */ }',
-        '__mem["codex-theme"] = mode;')
-    w = w.replace(
-        'const saved = localStorage.getItem("codex-theme");',
-        'const saved = __mem["codex-theme"] || null;')
-    w = w.replace(
-        'const saved = localStorage.getItem("codex-lang");',
-        'const saved = __mem["codex-lang"] || null;')
-    w = w.replace(
-        'try { localStorage.setItem("codex-lang", code); } catch (e) { /* ignore */ }',
-        '__mem["codex-lang"] = code;')
+    w = full
+    # Replace the only two localStorage touchpoints (storage.ts, minified).
+    w, n_get = re.subn(r"localStorage\.getItem\((\w+)\)", r"__mem[\1] ?? null", w)
+    w, n_set = re.subn(r"localStorage\.setItem\((\w+),(\w+)\)", r"__mem[\1] = \2", w)
+    assert n_get == 1 and n_set == 1, f"expected 1 getItem + 1 setItem, got {n_get} + {n_set}"
+    w = w.replace('<script type="module">', '<script type="module">\nvar __mem = {};', 1)
     assert "localStorage" not in w, "widget preview still contains localStorage"
     assert "__mem" in w
     return w
@@ -63,12 +63,13 @@ def to_widget(full: str) -> str:
 
 def main() -> None:
     full = build()
+    widget = to_widget(full)
     (ROOT / "codex-ui-preview.html").write_text(full)
-    (ROOT / "codex-ui-preview-widget.html").write_text(to_widget(full))
+    (ROOT / "codex-ui-preview-widget.html").write_text(widget)
     print("codex-ui-preview.html bytes:", len(full))
-    print("codex-ui-preview-widget.html bytes:", len(to_widget(full)))
+    print("codex-ui-preview-widget.html bytes:", len(widget))
     print("full localStorage count:", full.count("localStorage"))
-    print("widget localStorage count:", to_widget(full).count("localStorage"))
+    print("widget localStorage count:", widget.count("localStorage"))
 
 
 if __name__ == "__main__":
