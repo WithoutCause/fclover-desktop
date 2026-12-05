@@ -77,6 +77,16 @@ GOOS=windows go build -o codex-ui.exe .
 GOOS=darwin  go build -o codex-ui-mac .
 ```
 
+## 发版（GitHub Release）
+
+`.github/workflows/release.yml` 会在 Linux / Windows / macOS 三个 runner 上分别构建（`bun install` → `bun run build:web` → `go build`），把三个二进制作为附件发一个 Release。触发方式二选一：
+
+```sh
+git tag v0.1.0 && git push origin v0.1.0   # 推 tag 自动发版
+```
+
+或在仓库 Actions 页手动运行 Release 工作流，填 tag（默认 `v0.1.0`）。产物：`fclover-desktop-linux-amd64`、`fclover-desktop-windows-amd64.exe`、`fclover-desktop-macos-arm64`。注意：MyGo 用系统 webview，三个二进制必须在各自系统上构建，流水线用三个 runner 做这件事，不做交叉编译。
+
 ## 验证结果（2026-12-04，本机）
 
 - `go vet ./...`：通过。
