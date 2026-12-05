@@ -14,12 +14,10 @@
    Voice is Chinese + English only (user scope, 2026-12-05). */
 import { useState } from "react";
 import { useApp, type BaseModel, type VoiceLang } from "../store";
-import { MODEL_LABELS, VOICE_LANGS } from "../data/mock";
-import { ModelPicker } from "./ModelPicker";
+import { EFFORT_KEYS, EFFORTS, MODEL_LABELS, VOICE_LANGS } from "../data/mock";
+import { EffortSliderPanel, ModelPicker } from "./ModelPicker";
 import { Popover } from "./Menu";
 import { IconApps, IconAttach, IconCheck, IconMic, IconPlus, IconSend, IconVoice } from "./Icons";
-
-const EFFORTS = ["Low", "Medium", "High", "Max"];
 
 const SANDBOX_LEVELS = ["Read-only", "Workspace write", "Full access"] as const;
 const SANDBOX_KEYS = {
@@ -72,18 +70,17 @@ function EffortPill() {
         onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
         title={s.t("comp.thinkingEffort")}
       >
-        <span>{s.effort}</span><span> ▾</span>
+        {/* Round 9 (Mac mac_chat_home.jpg): the capsule shows the
+            localized tier — "中", not "Medium" — in the Chinese UI. */}
+        <span>{s.t(EFFORT_KEYS[idx])}</span><span> ▾</span>
       </button>
       {anchor ? (
         <Popover anchor={anchor} onClose={() => setAnchor(null)} className="mini-menu effort-pop">
-          <div className="ep-head">{s.effort} ›</div>
-          <input
-            type="range" min={0} max={3} step={1} value={idx}
-            aria-label={s.t("comp.thinkingEffort")}
-            onChange={(e) => s.setEffort(EFFORTS[Number(e.target.value)])}
+          <EffortSliderPanel
+            effort={s.effort}
+            onEffort={(e) => s.setEffort(e)}
+            onReset={() => s.setEffort("Medium")}
           />
-          <div className="ep-labels"><span>{EFFORTS[0]}</span><span>{EFFORTS[3]}</span></div>
-          <div className="ep-labels"><span>{s.t("comp.thinkingEffort")}</span></div>
         </Popover>
       ) : null}
     </>

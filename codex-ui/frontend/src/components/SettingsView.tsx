@@ -64,43 +64,78 @@ const SUBS: Partial<Record<SettingsPageId, I18nKey>> = {
   worktrees: "set.worktreesSub"
 };
 
+/* Round 9 (Mac mac_settings_account.jpg): no profile-head card —
+   the page is a plain row list: 姓名 / 用户名 / 电子邮箱 / 套餐 /
+   年龄 / GPT 构建者个人资料, then the 删除账户 row with a red
+   删除 button. */
 function AccountPage() {
   const s = useApp();
   return (
     <div className="set-inner">
       <h1>{s.t("settings.account")}</h1>
-      <div className="profile-head">
-        <span className="avatar-lg">无</span>
-        <div>
-          <div className="profile-name">{ACCOUNT_PROFILE.displayName}</div>
-          <div className="profile-plan">{ACCOUNT_PROFILE.plan}</div>
-        </div>
-      </div>
       <Row label={s.t("set.name")} value={ACCOUNT_PROFILE.name} />
       <Row label={s.t("set.username")} value={ACCOUNT_PROFILE.username} />
       <Row label={s.t("set.email")} value={ACCOUNT_PROFILE.email} />
       <Row label={s.t("set.plan")} value={ACCOUNT_PROFILE.plan} />
       <Row label={s.t("set.age")} value={s.t("set.ageValue")} />
       <Row label={s.t("set.gptBuilder")} value={ACCOUNT_PROFILE.displayName} />
+      <div className="set-divider" />
+      <Row
+        label={s.t("set.deleteAccount")}
+        sub={s.t("set.deleteAccountSub")}
+        control={<button className="btn danger" onClick={() => {}}>{s.t("set.delete")}</button>}
+      />
     </div>
   );
 }
 
+/* Round 9 (Mac mac_settings_general.jpg): the full General page —
+   permission toggles, project chat folder, default open location,
+   app language (自动检测 — this is where the language switcher
+   lives, logged-in-45), menu-bar, close confirmation, full view,
+   sleep prevention, auto-archive and history compression. */
 function GeneralPage() {
   const s = useApp();
   return (
     <div className="set-inner">
       <h1>{s.t("set.general")}</h1>
       <p className="set-sub">{s.t("set.generalSub")}</p>
+      <Row label={s.t("set.defaultPermissions")} sub={s.t("set.defaultPermissionsSub")} control={<Toggle initial label={s.t("set.defaultPermissions")} />} />
+      <Row label={s.t("set.fullAccessPermissions")} sub={s.t("set.fullAccessPermissionsSub")} control={<Toggle initial label={s.t("set.fullAccessPermissions")} />} />
       <Row
-        label={s.t("set.language")}
+        label={s.t("set.projectChatFolder")}
+        sub={s.t("set.projectChatFolderSub")}
         control={
-          <select value={s.lang} onChange={(e) => s.setLang(e.target.value as "zh-CN" | "en")}>
+          <span className="set-value-with-btn">
+            <span className="set-value-chip">/Users/sjl/Documents/Codex</span>
+            <button className="btn" onClick={() => {}}>{s.t("set.change")}</button>
+          </span>
+        }
+      />
+      <Row label={s.t("set.defaultOpenLocation")} sub={s.t("set.defaultOpenLocationSub")} value="Zed" />
+      <Row
+        label={s.t("set.appLanguage")}
+        sub={s.t("set.appLanguageSub")}
+        control={
+          <select
+            value={s.langAuto ? "auto" : s.lang}
+            onChange={(e) => {
+              if (e.target.value === "auto") s.setLangAuto(true);
+              else { s.setLangAuto(false); s.setLang(e.target.value as "zh-CN" | "en"); }
+            }}
+          >
+            <option value="auto">{s.t("set.autoDetect")}</option>
             <option value="zh-CN">简体中文</option>
             <option value="en">English</option>
           </select>
         }
       />
+      <Row label={s.t("set.showInMenuBar")} sub={s.t("set.showInMenuBarSub")} control={<Toggle initial label={s.t("set.showInMenuBar")} />} />
+      <Row label={s.t("set.confirmClose")} sub={s.t("set.onlyCloseShortcut")} control={<Toggle label={s.t("set.confirmClose")} />} />
+      <Row label={s.t("set.defaultFullView")} sub={s.t("set.defaultFullViewSub")} control={<Toggle label={s.t("set.defaultFullView")} />} />
+      <Row label={s.t("set.preventSleep")} sub={s.t("set.preventSleepSub")} control={<Toggle label={s.t("set.preventSleep")} />} />
+      <Row label={s.t("set.autoArchive")} sub={s.t("set.autoArchiveSub")} value={s.t("set.never")} />
+      <Row label={s.t("set.compressHistory")} sub={s.t("set.compressHistorySub")} control={<Toggle initial label={s.t("set.compressHistory")} />} />
     </div>
   );
 }
@@ -152,6 +187,13 @@ function AppearancePage() {
       />
       <Row label={s.t("set.font")} sub={s.t("set.fontSub")} value="System" />
       <button className="set-link">{s.t("set.advanced")} ›</button>
+      {/* Round 9 (Mac mac_settings_appearance.jpg): 重置为默认设置 sits
+          at the bottom of the page. */}
+      <div className="set-divider" />
+      <Row
+        label={s.t("set.resetDefaults")}
+        control={<button className="btn" onClick={() => s.setThemeMode("system")}>{s.t("set.resetDefaults")}</button>}
+      />
     </div>
   );
 }
@@ -175,27 +217,45 @@ function NotificationsPage() {
   );
 }
 
+/* Round 9 (Mac mac_settings_voice.jpg): the full Voice page —
+   microphone, language (自动检测), voice-chat voice and shortcut,
+   screen context, dictation, global dictation / click shortcut
+   adders, system permissions, and the recent recordings section
+   (empty: 暂无录音). */
 function VoicePage() {
   const s = useApp();
   return (
     <div className="set-inner">
       <h1>{s.t("set.voice")}</h1>
       <p className="set-sub">{s.t("set.voiceSub")}</p>
+      <Row label={s.t("set.mic")} sub={s.t("set.micSub")} value="系统默认 MacBook Pro 麦克风 (Built-in)" />
       <Row
         label={s.t("set.voiceLang")}
-        sub={s.t("set.voiceLangNote")}
+        sub={s.t("set.voiceLangSub")}
         control={
           <select
-            value={s.voiceLang}
-            onChange={(e) => s.setVoiceLang(e.target.value as "zh" | "en")}
+            value={s.voiceLangAuto ? "auto" : s.voiceLang}
+            onChange={(e) => {
+              if (e.target.value === "auto") s.setVoiceLangAuto(true);
+              else { s.setVoiceLangAuto(false); s.setVoiceLang(e.target.value as "zh" | "en"); }
+            }}
           >
+            <option value="auto">{s.t("set.autoDetect")}</option>
             {VOICE_LANGS.map((v) => (
               <option key={v.code} value={v.code}>{v.label}</option>
             ))}
           </select>
         }
       />
-      <p className="set-note">{s.t("voice.note")}</p>
+      <Row label={s.t("set.voiceChat")} sub={s.t("set.voiceChatSub")} value="Juniper" />
+      <Row label={s.t("set.voiceChatShortcut")} sub={s.t("set.voiceChatShortcutSub")} value={s.t("set.off")} />
+      <Row label={s.t("set.screenContext")} sub={s.t("set.screenContextSub")} control={<Toggle initial label={s.t("set.screenContext")} />} />
+      <Row label={s.t("set.dictation")} sub={s.t("set.dictationSub")} value="ChatGPT 语音输入 ⇧⌘D" />
+      <Row label={s.t("set.globalDictation")} sub={s.t("set.globalDictationSub")} control={<button className="btn" onClick={() => {}}>+ {s.t("set.add")}</button>} />
+      <Row label={s.t("set.clickShortcut")} sub={s.t("set.clickShortcutSub")} control={<button className="btn" onClick={() => {}}>+ {s.t("set.add")}</button>} />
+      <Row label={s.t("set.systemPermissions")} sub={s.t("set.systemPermissionsSub")} control={<button className="btn" onClick={() => {}}>{s.t("set.setup")}</button>} />
+      <div className="set-section"><h3>{s.t("set.recentRecordings")}</h3></div>
+      <p className="set-note">{s.t("set.noRecordings")}</p>
     </div>
   );
 }
@@ -265,6 +325,95 @@ function GitPage() {
   );
 }
 
+/* Round 9 (Mac mac_settings_config_codex.jpg /
+   mac_settings_config_work.jpg): the Configuration page has a
+   segmented Codex | Work switcher at the top right. Work scope
+   (cloud tasks' defaults): model, default effort, speed, context
+   window, auto-compact limit, approval policy, file / network / web
+   access. Codex scope (defaults for tasks on this computer): config
+   scope and file, approval policy, sandbox, web search, output
+   verbosity, reasoning summary, tools, diagnostics, reinstall, and
+   the current version at the bottom. */
+function ConfigurationPage() {
+  const s = useApp();
+  const [scope, setScope] = useState<"codex" | "work">("codex");
+  return (
+    <div className="set-inner">
+      <div className="set-head-row">
+        <h1>{s.t("set.configuration")}</h1>
+        <div className="mode-seg">
+          {(["codex", "work"] as const).map((sc) => (
+            <button
+              key={sc}
+              className={"mode-btn" + (scope === sc ? " active" : "")}
+              onClick={() => setScope(sc)}
+            >
+              {s.t(sc === "codex" ? "set.codexScope" : "set.workScope")}
+            </button>
+          ))}
+        </div>
+      </div>
+      {scope === "work" ? (
+        <>
+          <p className="set-sub">{s.t("set.configWorkSub")}</p>
+          <div className="set-section"><h3>{s.t("set.modelSettings")}</h3></div>
+          <Row label={s.t("set.model")} value="GPT-6.1 Sol" />
+          <Row label={s.t("set.defaultEffort")} value={s.t("set.lightEffort")} />
+          <Row label={s.t("set.speed")} value={s.t("set.standardSpeed")} />
+          <Row label={s.t("set.contextWindow")} sub={s.t("set.tokenLimitsSub")} value="500,000（默认）" />
+          <Row label={s.t("set.autoCompressLimit")} value="450,000（默认）" />
+          <div className="set-section"><h3>{s.t("set.permissionsScope")}</h3></div>
+          <Row label={s.t("set.approvalPolicy")} sub={s.t("set.approvalPolicyWorkSub")} value={s.t("set.onRequestDefault")} />
+          <Row label={s.t("set.fileAccess")} value={s.t("set.readOnlyDefault")} />
+          <Row label={s.t("set.networkAccess")} value={s.t("set.offDefault")} />
+          <Row label={s.t("set.webSearch")} value={s.t("set.offDefault")} />
+        </>
+      ) : (
+        <>
+          <p className="set-sub">{s.t("set.configCodexSub")}</p>
+          <div className="set-section"><h3>{s.t("set.agentConfig")}</h3></div>
+          <Row label={s.t("set.configScope")} value={s.t("set.userConfig")} />
+          <Row
+            label={s.t("set.configFile")}
+            sub={s.t("set.configFileSub")}
+            control={
+              <span className="set-value-with-btn">
+                <span className="set-value-chip">config.toml</span>
+                <button className="btn" onClick={() => {}}>{s.t("set.open")}</button>
+              </span>
+            }
+          />
+          <div className="set-section"><h3>{s.t("set.agentDefaults")}</h3></div>
+          <Row label={s.t("set.approvalPolicy")} sub={s.t("set.approvalPolicySub")} value={s.t("set.onRequest")} />
+          <Row label={s.t("set.sandboxSetting")} sub={s.t("set.sandboxSettingSub")} value={s.t("set.fullAccess")} />
+          <Row label={s.t("set.webSearch")} sub={s.t("set.webSearchSub")} value={s.t("set.live")} />
+          <Row label={s.t("set.outputVerbosity")} sub={s.t("set.outputVerbositySub")} value={s.t("set.modelDefault")} />
+          <Row label={s.t("set.reasoningSummary")} sub={s.t("set.reasoningSummarySub")} value={s.t("set.auto")} />
+          <div className="set-section"><h3>{s.t("set.workspaceTools")}</h3></div>
+          <Row label={s.t("set.tools")} sub={s.t("set.toolsSub")} control={<Toggle initial label={s.t("set.tools")} />} />
+          <Row
+            label={s.t("set.checkTools")}
+            sub={s.t("set.checkToolsSub")}
+            control={
+              <span className="set-value-with-btn">
+                <span className="set-value-chip">{s.t("set.diagnose")}</span>
+                <button className="btn" onClick={() => {}}>{s.t("set.diagnose")}</button>
+              </span>
+            }
+          />
+          <Row
+            label={s.t("set.reinstallTools")}
+            sub={s.t("set.reinstallToolsSub")}
+            control={<button className="btn danger" onClick={() => {}}>{s.t("set.reinstall")}</button>}
+          />
+          <div className="set-divider" />
+          <p className="set-note">{s.t("set.currentVersion", { version: "26.1205.10035" })}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 function PluginsSettingsPage() {
   const s = useApp();
   return (
@@ -279,11 +428,13 @@ function PluginsSettingsPage() {
 function SettingsPageBody({ page }: { page: SettingsPageId }) {
   const s = useApp();
   switch (page) {
+    case "profile": return <AccountPage />;
     case "account": return <AccountPage />;
     case "general": return <GeneralPage />;
     case "appearance": return <AppearancePage />;
     case "notifications": return <NotificationsPage />;
     case "voice": return <VoicePage />;
+    case "configuration": return <ConfigurationPage />;
     case "shortcuts": return <ShortcutsPage />;
     case "git": return <GitPage />;
     case "plugins": return <PluginsSettingsPage />;
@@ -328,7 +479,9 @@ export function SettingsView() {
                   className={"nav-item" + (s.settingsPage === p.id ? " active" : "")}
                   onClick={() => s.openSettings(p.id)}
                 >
-                  {s.t(p.titleKey)}
+                  {/* Round 9 (Mac): the 个人资料 nav item shows the
+                      display name (无故 ↗), not the group label. */}
+                  {p.id === "profile" ? `${ACCOUNT_PROFILE.displayName} ↗` : s.t(p.titleKey)}
                 </button>
               ))}
             </div>

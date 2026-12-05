@@ -68,6 +68,13 @@ export function syntheticSidebarThread(id: string): CodexThread | null {
             { file: "internal/config/config.go", add: 22, del: 0 },
             { file: "internal/config/write.go", add: 2, del: 2 }
           ]
+        },
+        /* Round 9 (Mac mac_codex_thread.jpg): the "Target usage limited"
+           card under the diff summary, with its countdown. */
+        {
+          id: `${id}-m9`, role: "quota",
+          detail: "按 codex-go 既有六期到跳线三期剩余工作及第四期…",
+          countdown: "23h 53m 59s"
         }
       ],
       diffFiles: [
@@ -155,9 +162,17 @@ export interface Store {
   toggleApprove: () => void;
   panel: PanelId;
   setPanel: (p: PanelId) => void;
+  /* Round 9 (Mac): the right panel defaults to the single outputs /
+     changes layout; a detail view (diff / terminal / review / pr) is
+     shown only when panelDetail is set (e.g. 查看变更 opens diff). */
+  panelDetail: PanelId | null;
+  setPanelDetail: (p: PanelId | null) => void;
   panelOpen: boolean;
   setPanelOpen: (b: boolean) => void;
   togglePanel: () => void;
+  /* Round 9 (Mac): the 摘要 checkbox in thread headers, on by default. */
+  summaryOn: boolean;
+  toggleSummary: () => void;
   sidebarCollapsed: boolean;
   toggleSidebar: () => void;
   diffScope: "unstaged" | "staged";
@@ -194,12 +209,11 @@ export interface Store {
   setCustomizeOpen: (b: boolean) => void;
   voiceLang: VoiceLang;
   setVoiceLang: (l: VoiceLang) => void;
-  gettingDone: boolean[];
-  toggleGetting: (i: number) => void;
-  chatProjectsOpen: boolean;
-  setChatProjectsOpen: (b: boolean) => void;
-  chatProjects: { name: string; files: string }[];
-  addChatProject: () => void;
+  /* Round 9 (Mac): app language and voice language both show 自动检测. */
+  langAuto: boolean;
+  setLangAuto: (b: boolean) => void;
+  voiceLangAuto: boolean;
+  setVoiceLangAuto: (b: boolean) => void;
   codexRecentsOpen: boolean;
   setCodexRecentsOpen: (b: boolean) => void;
   foldersOpen: Record<string, boolean>;
@@ -258,7 +272,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [sandbox, setSandbox] = useState("Full access");
   const [approveOn, setApproveOn] = useState(false);
   const [panel, setPanel] = useState<PanelId>("diff");
+  const [panelDetail, setPanelDetail] = useState<PanelId | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [summaryOn, setSummaryOn] = useState(true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [diffScope, setDiffScope] = useState<"unstaged" | "staged">("unstaged");
   const [editingDiffId, setEditingDiffId] = useState<string | null>(null);
@@ -277,17 +293,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [voiceLang, setVoiceLang] = useState<VoiceLang>("zh");
-  const [gettingDone, setGettingDone] = useState<boolean[]>([false, false, false, false]);
-  const [chatProjectsOpen, setChatProjectsOpen] = useState(true);
-  const [chatProjects, setChatProjects] = useState([
-    { name: "Q4 AI research", files: "12 files" },
-    { name: "Personal finance", files: "8 files" },
-    { name: "Home renovation", files: "5 files" }
-  ]);
+  const [langAuto, setLangAuto] = useState(true);
+  const [voiceLangAuto, setVoiceLangAuto] = useState(true);
   const [codexRecentsOpen, setCodexRecentsOpen] = useState(false);
   const [foldersOpen, setFoldersOpen] = useState<Record<string, boolean>>({
-    mlms: false, vibekanban: true, osqc: false, "yageer-boot": false,
-    "head-swap": false, fclover_v2: false, "head-swap-2": false
+    mlms: true, vibekanban: true, osqc: false, "yageer-boot": false,
+    "head-swap": false, fclover_v2: false, "head-swap-2": false,
+    "tech-research": false, mygo: false, decoration: false
   });
 
   useEffect(() => {
@@ -488,12 +500,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setWorkNotes((prev) => [...prev, trimmed]);
   }, []);
 
-  const toggleGetting = useCallback((i: number) => {
-    setGettingDone((prev) => prev.map((v, idx) => (idx === i ? !v : v)));
-  }, []);
-  const addChatProject = useCallback(() => {
-    setChatProjects((prev) => [...prev, { name: "Untitled project", files: "0 files" }]);
-  }, []);
   const toggleFolder = useCallback((id: string) => {
     setFoldersOpen((prev) => ({ ...prev, [id]: !prev[id] }));
   }, []);
@@ -511,7 +517,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     workModel, setWorkModel,
     chatModel, setChatModel, effort, setEffort, sandbox, setSandbox,
     approveOn, toggleApprove: () => setApproveOn((v) => !v),
-    panel, setPanel, panelOpen, setPanelOpen, togglePanel: () => setPanelOpen((v) => !v),
+    panel, setPanel, panelDetail, setPanelDetail, panelOpen, setPanelOpen,
+    togglePanel: () => { setPanelDetail(null); setPanelOpen((v) => !v); },
+    summaryOn, toggleSummary: () => setSummaryOn((v) => !v),
     sidebarCollapsed, toggleSidebar: () => setSidebarCollapsed((v) => !v),
     diffScope, setDiffScope, editingDiffId, setEditingDiffId,
     prDecision, setPrDecision,
@@ -523,9 +531,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     browserOpen, setBrowserOpen, workNotes, sendWork,
     recentFilter, setRecentFilter, recentSort, setRecentSort,
     paletteOpen, setPaletteOpen, customizeOpen, setCustomizeOpen,
-    voiceLang, setVoiceLang,
-    gettingDone, toggleGetting,
-    chatProjectsOpen, setChatProjectsOpen, chatProjects, addChatProject,
+    voiceLang, setVoiceLang, langAuto, setLangAuto, voiceLangAuto, setVoiceLangAuto,
     codexRecentsOpen, setCodexRecentsOpen, foldersOpen, toggleFolder
   };
 

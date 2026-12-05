@@ -8,7 +8,7 @@ import { WORK_DELIVERABLES } from "../data/mock";
 import { Composer } from "./Composer";
 import { ModeSwitcher } from "./ModeSwitcher";
 import { NavHistory } from "./NavHistory";
-import { IconFolder, IconGlobe, IconLock, IconSparkle } from "./Icons";
+import { IconFolder, IconGlobe, IconLock, IconPanel, IconSparkle } from "./Icons";
 import type { VoiceLang } from "../store";
 
 function UsageBanner() {
@@ -81,6 +81,12 @@ export function WorkView() {
           <NavHistory />
           <button className="tool-btn" onClick={() => s.setBrowserOpen(!s.browserOpen)} title={s.t("misc.openBrowser")}>
             <IconGlobe />
+          </button>
+          {/* Round 9 (Mac mac_chat_thread.jpg): the thread header has a
+              panel toggle — the "更改" panel opens beside a Work thread
+              too. */}
+          <button className="icon-btn" onClick={s.togglePanel} title={s.t("misc.togglePanel")}>
+            <IconPanel />
           </button>
         </div>
       </header>

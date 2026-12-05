@@ -90,6 +90,10 @@ export const VOICE_LANGS: { code: "zh" | "en"; label: string }[] = [
 ];
 
 /* ================= ChatGPT recents (Chat + Work mixed) ================= */
+/* Round 9 (Mac mac_command_palette_chat.jpg): the Chat palette's chat
+   rows are the user's real recent threads. Titles are mock data copied
+   from the Mac screenshot; like the sidebar threads they are data, not
+   UI copy, so they are not translated. */
 export interface ChatRecent {
   id: string;
   title: string;
@@ -100,13 +104,52 @@ export interface ChatRecent {
 }
 
 export const CHAT_RECENTS: ChatRecent[] = [
-  { id: "c1", title: "GPT-6.2 vs GPT-6 — coding agents", kind: "chat", pinned: true, time: "Today · 21:52", model: "GPT-6.2" },
-  { id: "c2", title: "AI coding assistants — Q4 research brief", kind: "work", pinned: true, time: "Today · 20:14", model: "GPT-6" },
-  { id: "c3", title: "Explain the new shared quota to me", kind: "chat", pinned: false, time: "Today · 18:03", model: "GPT-6.2" },
-  { id: "c4", title: "Q3 spend review — slides draft", kind: "work", pinned: false, time: "Yesterday", model: "GPT-6.2" },
-  { id: "c5", title: "Plan a Tokyo trip in April", kind: "chat", pinned: false, time: "Yesterday", model: "GPT-5.6" },
-  { id: "c6", title: "Home renovation budget — spreadsheet", kind: "work", pinned: false, time: "Dec 2", model: "GPT-6" }
+  { id: "c1", title: "打开文件夹交流", kind: "chat", pinned: false, time: "Today · 21:40", model: "GPT-6.2" },
+  { id: "c2", title: "打招呼交流", kind: "chat", pinned: false, time: "Today · 20:14", model: "GPT-6.2" },
+  { id: "c3", title: "技术方案咨询", kind: "chat", pinned: false, time: "Today · 18:03", model: "GPT-6.2" },
+  { id: "c4", title: "问候交流", kind: "chat", pinned: false, time: "Yesterday", model: "GPT-6.2" },
+  { id: "c5", title: "分析销售报告", kind: "chat", pinned: false, time: "Yesterday", model: "GPT-5.6" }
 ];
+
+/* Round 9 (Mac mac_chat_home.jpg): the two recent-task rows under the
+   Chat home composer. Same source as CHAT_RECENTS (mock data). */
+export const HOME_RECENTS: { id: string; title: string; kind: "chat" | "work" }[] = [
+  { id: "home-osqc", title: "制定 OSQC 实时语音落表地计划", kind: "chat" },
+  { id: "home-weekly", title: "每周一汇总云原生基础设施的重要更新、安全公告及升级兼容性变化", kind: "work" }
+];
+
+/* Round 9 (Mac mac_command_palette_codex*.jpg): the Codex palette's
+   "Recent files" section. Paths are the repo paths shown in the
+   screenshots; the first three rows show no path. */
+export const PALETTE_RECENT_FILES: { title: string; path: string }[] = [
+  { title: "android-ai-preview-template.zip", path: "" },
+  { title: "从一句“开发一个地府管理系统”到可运行软件：Codex 的端到端工作机制研究", path: "" },
+  { title: "合格证衔接表_号型独立交互方案.html", path: "" },
+  { title: "config.go", path: "codex-go/internal/config" },
+  { title: "write.go", path: "codex-go/internal/config" },
+  { title: "compact.go", path: "codex-go/internal/engine" },
+  { title: "remote_compaction.go", path: "codex-go/internal/engine" },
+  { title: "compaction.go", path: "codex-go/internal/provider" },
+  { title: "provider.go", path: "codex-go/internal/provider" },
+  { title: "compare-remote-compaction.py", path: "codex-go/scripts" },
+  { title: "原版验收清单.csv", path: "codex-go/docs" },
+  { title: "README.md", path: "codex-go" },
+  { title: "复刻路线.md", path: "codex-go/docs" }
+];
+
+/* Round 9 (Mac mac_chat_thread.jpg / mac_codex_thread.jpg): sample
+   content for the right outputs/changes panel. The changes line and the
+   clipboard source names are copied from the Mac screenshots. */
+export const PANEL_MOCK = {
+  changesLine: { project: "mlms", branch: "main", add: 2002, del: 25 },
+  chatSources: [
+    "codex-clipboard-45cfd0f-0d2b-47",
+    "codex-clipboard-42257f3-457d-4c",
+    "codex-clipboard-b7f98c5-279b-47"
+  ],
+  codexSources: ["ChatGPT App Tools"],
+  sideChat: ["进程多少了？"]
+};
 
 /* ================= Chat conversation ================= */
 export interface IUCard {
@@ -121,7 +164,9 @@ export interface IUCard {
 
 export type ChatMessage =
   | { id: string; role: "user"; time?: string; text: string }
-  | { id: string; role: "agent"; time?: string; model?: string; text: string; iu?: IUCard; image?: boolean }
+  /* Round 9 (Mac mac_chat_thread.jpg): assistant turns carry a "Took
+     X" duration label. Durations below are sample values. */
+  | { id: string; role: "agent"; time?: string; model?: string; duration?: string; text: string; iu?: IUCard; image?: boolean }
   | { id: string; role: "research"; steps: { text: string; state: "done" | "now" | "todo" }[] };
 
 export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
@@ -130,7 +175,7 @@ export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
     text: "GPT-6.2 和 GPT-6 做编码助手有什么区别？如果每天跑 2 小时，一个月大概用多少 token？"
   },
   {
-    id: "m2", role: "agent", time: "21:52", model: "GPT-6.2",
+    id: "m2", role: "agent", time: "21:52", model: "GPT-6.2", duration: "8m 2s",
     text: "简单说：GPT-6.2 是全能主力，GPT-6 是为长任务和深度推理调校的版本。两者都能跑 Codex，但分工不同：",
     iu: {
       title: "GPT-6.2 vs GPT-6 — coding agents",
@@ -153,7 +198,7 @@ export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
   },
   { id: "m3", role: "user", time: "21:54", text: "把结论画成一张图给我" },
   {
-    id: "m4", role: "agent", time: "21:54", model: "GPT-6.2",
+    id: "m4", role: "agent", time: "21:54", model: "GPT-6.2", duration: "24m 34s",
     text: "画好了 — GPT-6.2 适合日常高频任务，GPT-6 适合长推理。图里是按每天 2 小时估算的月用量。",
     image: true
   }
@@ -228,6 +273,10 @@ export type ThreadMessage =
   /* Round 8 (Mac mac_codex_thread.jpg): a one-line notice inside the
      thread flow — context compression, or the usage-limit line. */
   | { id: string; role: "notice"; kind: "context" | "usage" }
+  /* Round 9 (Mac mac_codex_thread.jpg): the "Target usage limited"
+     card under the diff summary, with a countdown. `detail` is the
+     truncated text visible in the screenshot. */
+  | { id: string; role: "quota"; detail: string; countdown: string }
   /* Round 8 (Mac mac_codex_thread.jpg): the inline diff-summary card —
      "已编辑 N 个文件， +A −D", a file list, "再显示 N 个文件", and
      撤回 / 查看变更. `files` holds the first rows; `hidden` the rest. */
@@ -377,21 +426,51 @@ export const SIDEBAR_THREADS: Record<string, { title: string; project: string; b
   "pin-migrate": { title: "*迁移脚本", project: "mlms", branch: "main" },
   "pin-anomaly": { title: "异常比对", project: "mlms", branch: "main" },
   "pin-expiry": { title: "那首页那个「近30过期」和「月度计划完成情况」", project: "mlms", branch: "main" },
+  /* Round 9 (Mac mac_codex_empty.jpg / mac_chat_thread.jpg): the mlms
+     folder's threads, in sidebar order. "你好" is the Chat/Work thread
+     whose right panel reads "更改". */
+  "mlms-reset": { title: "重置 admin 的权限的 SQL 生成一个，权限搞坏了。", project: "mlms", branch: "main" },
+  "mlms-ops": { title: "操作记录和登录记录，只查询最近 3 年的。", project: "mlms", branch: "main" },
+  "mlms-dup": { title: "相同的设备为什么会重复出现？", project: "mlms", branch: "main" },
+  "mlms-hello": { title: "你好", project: "mlms", branch: "main" },
+  "mlms-instr": { title: "仪器信息列表，只显示「未封存」的这个条件带了没？", project: "mlms", branch: "main" },
   "vk-report": { title: "调研一下 github 上的 codex，输出一个报告", project: "vibekanban研究", branch: "main" },
   "vk-memory": { title: "codex 中的记忆是怎么存的？", project: "vibekanban研究", branch: "main" },
   "vk-compare": { title: "比对一下现在的 workbench 和 vibe-kanban 的区别", project: "vibekanban研究", branch: "main" },
-  "vk-read": { title: "先阅读 vibe-kanban 的研究报告，看看是否需要调整", project: "vibekanban研究", branch: "main" }
+  "vk-read": { title: "先阅读 vibe-kanban 的研究报告，看看是否需要调整", project: "vibekanban研究", branch: "main" },
+  /* Round 9 (Mac mac_command_palette_codex_scrolled.jpg): a fclover_v2
+     thread visible in the Codex palette. Title as shown (truncated). */
+  "fcl-repair": { title: "基于 fujian-agent 再做一个维修 Agent，中文名「装修 Agent」，英文名「RenoAgent」", project: "fclover_v2", branch: "main" }
 };
 
 export const SIDEBAR_FOLDERS: { id: string; title: string; section: "pinned" | "projects"; open: boolean; threads: string[] }[] = [
-  { id: "mlms", title: "mlms", section: "pinned", open: false, threads: [] },
+  { id: "mlms", title: "mlms", section: "pinned", open: true, threads: ["mlms-reset", "mlms-ops", "mlms-dup", "mlms-hello", "mlms-instr"] },
   { id: "vibekanban", title: "vibekanban研究", section: "projects", open: true, threads: ["vk-report", "vk-memory", "vk-compare", "vk-read"] },
   { id: "osqc", title: "osqc", section: "projects", open: false, threads: [] },
   { id: "yageer-boot", title: "yageer-boot", section: "projects", open: false, threads: [] },
   { id: "head-swap", title: "head-swap", section: "projects", open: false, threads: [] },
-  { id: "fclover_v2", title: "fclover_v2", section: "projects", open: false, threads: [] },
+  { id: "fclover_v2", title: "fclover_v2", section: "projects", open: false, threads: ["fcl-repair"] },
   { id: "head-swap-2", title: "head-swap", section: "projects", open: false, threads: [] }
 ];
+
+/* Round 9 (Mac mac_chat_home.jpg): the Chat sidebar's 项目 list is
+   NOT the Codex one — it shows vibekanban研究, 技术调研, MyGo,
+   装修识图测试, osqc, in that order. These three extra folders only
+   exist in Chat mode. */
+export const CHAT_SIDEBAR_FOLDERS: { id: string; title: string; open: boolean; threads: string[] }[] = [
+  { id: "vibekanban", title: "vibekanban研究", open: true, threads: ["vk-report", "vk-memory", "vk-compare", "vk-read"] },
+  { id: "tech-research", title: "技术调研", open: false, threads: [] },
+  { id: "mygo", title: "MyGo", open: false, threads: [] },
+  { id: "decoration", title: "装修识图测试", open: false, threads: [] },
+  { id: "osqc", title: "osqc", open: false, threads: [] }
+];
+
+/* Round 9 (Mac mac_model_picker_effort.jpg / mac_pinned_options.jpg):
+   the mlms empty state shows a suggested-task chip above the composer.
+   The vibekanban empty state has none — the chip is per-project. */
+export const PROJECT_SUGGESTIONS: Record<string, string> = {
+  mlms: "补齐仪器信息迁移的可观察列表，确认这轮全量刷新结果"
+};
 
 export const PINNED_THREADS = ["pin-migrate", "pin-anomaly", "pin-expiry"];
 
@@ -447,17 +526,25 @@ export const GETTING_STARTED: { key: I18nKey; icon: "daily" | "linear" | "github
 ];
 
 /* ================= Settings navigation (guide §15) ================= */
-/* Groups and order follow logged-in-13..27 and 31..43; the left nav in
-   logged-in-46 shows the same grouping (Account / App / Data & Privacy). */
+/* Groups and order follow the Mac settings window (round 9,
+   mac_settings_*.jpg): 个人资料 (profile link) / 账户 / 应用 /
+   数据与隐私 / 集成. The extra Codex pages below 浏览器 sit in 集成 —
+   the Mac nav scrolls past 浏览器, so their exact group is unverified. */
 export type SettingsPageId =
-  | "account" | "parental" | "trusted" | "usage" | "giftcard"
+  | "profile" | "account" | "parental" | "trusted" | "usage" | "giftcard"
   | "general" | "appearance" | "notifications" | "voice" | "configuration"
   | "personalization" | "minipets" | "shortcuts"
   | "import" | "archived" | "device-storage" | "data-controls" | "plugins"
-  | "passwords" | "computer-use" | "browser" | "cloud-computer" | "hooks"
+  | "passwords" | "computer-use" | "app-snapshot" | "browser" | "cloud-computer" | "hooks"
   | "connections" | "codex-cloud" | "code-review" | "git" | "worktrees";
 
-export const SETTINGS_NAV: { group: "settings.account" | "settings.app" | "settings.dataPrivacy"; pages: { id: SettingsPageId; titleKey: I18nKey }[] }[] = [
+export const SETTINGS_NAV: { group: "settings.profile" | "settings.account" | "settings.app" | "settings.dataPrivacy" | "settings.integrations"; pages: { id: SettingsPageId; titleKey: I18nKey }[] }[] = [
+  {
+    group: "settings.profile",
+    pages: [
+      { id: "profile", titleKey: "settings.account" }
+    ]
+  },
   {
     group: "settings.account",
     pages: [
@@ -487,10 +574,16 @@ export const SETTINGS_NAV: { group: "settings.account" | "settings.app" | "setti
       { id: "import", titleKey: "set.import" },
       { id: "archived", titleKey: "set.archived" },
       { id: "device-storage", titleKey: "set.deviceStorage" },
-      { id: "data-controls", titleKey: "set.dataControls" },
+      { id: "data-controls", titleKey: "set.dataControls" }
+    ]
+  },
+  {
+    group: "settings.integrations",
+    pages: [
       { id: "plugins", titleKey: "nav.plugins" },
       { id: "passwords", titleKey: "set.passwords" },
       { id: "computer-use", titleKey: "set.computerUse" },
+      { id: "app-snapshot", titleKey: "set.appSnapshot" },
       { id: "browser", titleKey: "set.browser" },
       { id: "cloud-computer", titleKey: "set.cloudComputer" },
       { id: "hooks", titleKey: "set.hooks" },

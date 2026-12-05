@@ -1,13 +1,14 @@
-/* Chat empty state (logged-in-06/07a): "What's on your mind today?",
-   single-line capsule composer ("Ask ChatGPT", "Medium" effort pill,
-   mic, blue voice button), then two recent-task rows below — same data
-   as the sidebar Recents list. Round 7 removed the subtitle and the
-   three suggestion cards: 06 has neither. */
+/* Chat empty state (logged-in-06/07a). Round 9 (Mac mac_chat_home.jpg):
+   the greeting is "我们从哪里开始？", the single-line capsule composer
+   ("+ 询问 ChatGPT", "中" effort pill, mic, blue voice button), then
+   two recent-task rows (real Mac titles), and the disclaimer at the
+   very bottom of the page. Round 7 removed the subtitle and the three
+   suggestion cards: 06 has neither. */
 import { useState } from "react";
 import { useApp } from "../store";
-import { CHAT_RECENTS } from "../data/mock";
+import { HOME_RECENTS } from "../data/mock";
 import { Composer } from "./Composer";
-import { IconCompass, IconFiles } from "./Icons";
+import { IconChevronRight, IconCompass, IconFiles } from "./Icons";
 import type { VoiceLang } from "../store";
 
 export function ChatHome() {
@@ -28,25 +29,29 @@ export function ChatHome() {
     else { s.showChatMode("chat"); s.setChatIsEmpty(false); }
   };
   return (
-    <div className="chat-home">
-      <h1>{s.t("home.whatsOnMind")}</h1>
-      <Composer
-        variant="chat"
-        placeholder={s.t("chat.askChatGPT")}
-        value={draft}
-        onValueChange={setDraft}
-        onSend={(text) => { s.sendChat(text); setDraft(""); }}
-        onVoice={voiceNote}
-        onTool={toolNote}
-      />
-      <div className="chat-home-recents">
-        {CHAT_RECENTS.slice(0, 2).map((r) => (
-          <button key={r.id} className="recent-row" onClick={() => openRecent(r.kind)}>
-            {r.kind === "work" ? <IconFiles size={18} /> : <IconCompass size={18} />}
-            <span className="recent-title">{r.title}</span>
-          </button>
-        ))}
+    <div className="chat-home scroll">
+      <div className="home-inner">
+        <h1>{s.t("home.whatsOnMind")}</h1>
+        <Composer
+          variant="chat"
+          placeholder={s.t("chat.askChatGPT")}
+          value={draft}
+          onValueChange={setDraft}
+          onSend={(text) => { s.sendChat(text); setDraft(""); }}
+          onVoice={voiceNote}
+          onTool={toolNote}
+        />
+        <div className="chat-home-recents">
+          {HOME_RECENTS.map((r) => (
+            <button key={r.id} className="recent-row" onClick={() => openRecent(r.kind)}>
+              {r.kind === "work" ? <IconFiles size={18} /> : <IconCompass size={18} />}
+              <span className="recent-title">{r.title}</span>
+              <span className="recent-chev"><IconChevronRight /></span>
+            </button>
+          ))}
+        </div>
       </div>
+      <div className="home-disclaimer">{s.t("home.disclaimer")}</div>
     </div>
   );
 }

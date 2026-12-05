@@ -43,6 +43,10 @@ export const IconFilter = ({ size = 17 }: P) => (
 export const IconChevronDown = ({ size = 14 }: P) => (
   <Svg size={size}><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></Svg>
 );
+/* Round 9: the right chevron on the Chat home recent rows. */
+export const IconChevronRight = ({ size = 14 }: P) => (
+  <Svg size={size}><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></Svg>
+);
 export const IconPlus = ({ size = 16 }: P) => (
   <Svg size={size}><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></Svg>
 );
@@ -108,6 +112,18 @@ export const IconSparkle = ({ size = 15 }: P) => (
 );
 export const IconCheck = ({ size = 14 }: P) => (
   <Svg size={size}><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></Svg>
+);
+
+/* Round 9 (Mac mac_model_picker_effort.jpg): the circular reset arrow
+   at the top-right of the effort slider panel. */
+export const IconReset = ({ size = 14 }: P) => (
+  <Svg size={size}><path d="M4.5 12a7.5 7.5 0 1 1 2.2 5.3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M4.5 17.5v-5h5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></Svg>
+);
+
+/* Round 9 (Mac mac_chat_share.jpg): the chain-link icon on the
+   "Copy link" button of the share dialog. */
+export const IconLink = ({ size = 14 }: P) => (
+  <Svg size={size}><path d="M10 14a4 4 0 0 0 6 .4l2.5-2.5a4 4 0 0 0-5.6-5.6L11.5 7.7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M14 10a4 4 0 0 0-6-.4L5.5 12a4 4 0 0 0 5.6 5.6l1.4-1.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></Svg>
 );
 
 /* Round 8 (Mac mac_codex_empty.jpg): the Codex empty-state hero mark —

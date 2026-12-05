@@ -529,10 +529,15 @@ svg { display: block; flex: none; }
    below the composer, same data as the sidebar Recents list. The old
    subtitle + three suggestion cards were removed in round 7 — 06 has
    neither. */
-.chat-home { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; gap: 0; }
-.chat-home h1 { font-size: 28px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.4; margin: 0 0 24px; text-align: center; }
-.chat-home .composer-box { width: 100%; max-width: 48rem; }
+.chat-home { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 24px; gap: 0; min-height: 0; }
+.chat-home .home-inner { width: 100%; max-width: 48rem; display: flex; flex-direction: column; align-items: center; margin: auto 0; }
+.chat-home .home-inner h1 { font-size: 28px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.4; margin: 0 0 24px; text-align: center; }
+.chat-home .home-inner .composer-box { width: 100%; }
 .chat-home-recents { width: 100%; max-width: 48rem; margin-top: 20px; display: flex; flex-direction: column; }
+/* Round 9 (Mac mac_chat_home.jpg): the disclaimer sits at the very
+   bottom of the home page. */
+.home-disclaimer { font-size: 12px; color: var(--text-3); text-align: center; padding-top: 16px; }
+.recent-row .recent-chev { margin-left: auto; color: var(--text-3); display: inline-flex; }
 .recent-row {
   display: flex; align-items: center; gap: 12px; width: 100%;
   background: transparent; border: 0; border-radius: var(--radius-lg);
@@ -1077,12 +1082,28 @@ svg { display: block; flex: none; }
    usage is exhausted — which is the mock account's state. Round 7
    removed them following the fresh empty state (logged-in-03); the
    Mac comparison showed the exhausted state keeps both. The banner
-   keeps its own max-width/centering; the wrapper only adds spacing. */
+   keeps its own max-width/centering; the wrapper only adds spacing.
+   Round 9 (Mac mac_codex_empty.jpg): the project row is a gray bar
+   holding two pills (此计算机 / {project}), plus a "…" pill for
+   mlms; the mlms suggestion chip sits above the banner. */
 .empty-banner-wrap { margin-bottom: 10px; }
 .empty-project-row {
   max-width: 48rem; margin: 0 auto 10px; display: flex; gap: 6px;
-  align-items: center; font-size: 13px; color: var(--text-2); padding: 0 2px;
+  align-items: center; background: var(--surface-2); border-radius: var(--radius-lg);
+  padding: 8px 10px;
 }
+.empty-chip {
+  background: var(--surface); border: 0.5px solid var(--border);
+  border-radius: var(--radius-full); padding: 3px 10px; font-size: 13px; color: var(--text-2);
+}
+.empty-chip-more { padding: 3px 9px; }
+.empty-suggestion {
+  display: block; max-width: 48rem; margin: 0 auto 10px;
+  background: var(--surface-2); border: 0.5px solid var(--border);
+  border-radius: var(--radius-full); padding: 6px 14px; font-size: 13px;
+  color: var(--text-2); cursor: pointer; text-align: left;
+}
+.empty-suggestion:hover { color: var(--text); }
 
 /* Round 8: permission control inside the Codex composer, bottom-left. */
 .perm-btn {
@@ -1153,11 +1174,36 @@ svg { display: block; flex: none; }
 .menu-item-col { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
 .menu-item-col .menu-sub2 { font-size: 12px; color: var(--text-3); }
 
-/* Thinking-effort popover (logged-in-07a): "Medium ›" + slider. */
+/* Thinking-effort popover (logged-in-07a). Round 9 (Mac
+   mac_model_picker_effort.jpg): the effort control is a slider panel —
+   sparkle + current tier + reset at the top, the current model below
+   it, then the slider with a filled blue track. */
 .effort-pop { min-width: 240px; padding: 12px 14px; }
-.effort-pop .ep-head { text-align: center; font-size: 14px; font-weight: 500; margin-bottom: 10px; }
-.effort-pop input[type="range"] { width: 100%; accent-color: var(--color-accent); }
-.effort-pop .ep-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); margin-top: 4px; }
+.ep-head-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ep-spark { color: var(--text-3); display: inline-flex; }
+.ep-tier { flex: 1; text-align: center; font-size: 14px; font-weight: 500; }
+.ep-reset { color: var(--text-3); }
+.ep-model {
+  display: block; width: 100%; background: transparent; border: 0;
+  color: var(--text-2); font-size: 13px; padding: 2px 0 8px; cursor: pointer; text-align: center;
+}
+.ep-model:hover { color: var(--text); }
+.ep-slider {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+  border-radius: 2px; margin: 6px 0 2px; outline: none;
+  background: linear-gradient(to right, var(--color-accent) var(--fill, 50%), var(--surface-2) var(--fill, 50%));
+}
+.ep-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--surface); border: 0.5px solid var(--border-heavy);
+  box-shadow: var(--shadow-sm); cursor: pointer;
+}
+.ep-slider::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--surface); border: 0.5px solid var(--border-heavy); cursor: pointer;
+}
+/* The effort panel inside the Codex picker's outer popover. */
+.effort-pop-in { padding: 6px 8px 10px; }
 
 /* Command palette (logged-in-28). */
 .palette-overlay {
@@ -1338,3 +1384,78 @@ svg { display: block; flex: none; }
 /* Status bar: right-hand group pinned to the edge, branch icon inline. */
 #statusBar .status-right { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; }
 .branch-ico { display: inline-flex; align-items: center; }
+
+/* ================= Round 9 (Mac live comparison, 2026-12-05) ================= */
+
+/* Chat thread message layout (mac_chat_thread.jpg): no role headers —
+   a centred timestamp above the user bubble, the user message
+   right-aligned, agent turns plain text with a "用时 {duration} ›"
+   label above. */
+.msg-time-center { text-align: center; font-size: 12px; color: var(--text-3); margin: 10px 0 8px; }
+.msg-user-wrap { display: flex; justify-content: flex-end; }
+.msg-user-wrap .msg.user-bubble { max-width: 70%; margin: 0; }
+.msg-took { font-size: 12px; color: var(--text-3); margin-bottom: 4px; }
+
+/* "目标使用受限" quota card (mac_codex_thread.jpg). */
+.quota-card { border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-2); padding: 12px 14px; margin: 12px 0; }
+.quota-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.quota-detail { font-size: 13px; color: var(--text-2); }
+.quota-count { font-size: 13px; color: var(--text-3); margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+/* Share dialog (mac_chat_share.jpg). */
+.share-overlay { position: fixed; inset: 0; z-index: 90; background: var(--scrim); display: flex; align-items: center; justify-content: center; }
+.share-dialog { width: 560px; max-width: 92vw; background: var(--surface-elevated-opaque); border: 0.5px solid var(--border-heavy); border-radius: var(--radius-xl); box-shadow: var(--shadow-2xl); padding: 18px 20px; }
+.share-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.share-title { font-size: 16px; font-weight: 600; }
+.share-note { font-size: 13px; color: var(--text-2); margin: 0 0 14px; }
+.share-link { background: transparent; border: 0; color: var(--blue-text); font-size: 13px; padding: 0; cursor: pointer; }
+.share-preview { border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+.share-bubble-row { display: flex; justify-content: flex-end; }
+.share-bubble { background: var(--user-bubble); border-radius: var(--radius-xl); padding: 8px 12px; font-size: 14px; max-width: 80%; }
+.share-agent { font-size: 14px; line-height: 1.5; }
+.share-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-2); }
+.share-copy-ico { display: inline-flex; margin-right: 4px; vertical-align: -2px; }
+
+/* Right panel, single-panel outputs layout (mac_chat_thread.jpg /
+   mac_codex_thread.jpg): title + sections, no tab bar at the top.
+   The tabbed detail views live behind 查看全部 / 创建输出内容. */
+.panel-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px; }
+.panel-title { font-size: 14px; font-weight: 600; }
+.panel-sec { font-size: 12px; color: var(--text-3); padding: 12px 2px 6px; }
+.panel-create { display: block; width: 100%; text-align: left; background: transparent; border: 0; font-size: 14px; color: var(--text); padding: 6px 2px; cursor: pointer; border-radius: var(--radius-lg); }
+.panel-create:hover { background: var(--row-hover); }
+.panel-row { display: block; width: 100%; text-align: left; background: transparent; border: 0; font-size: 14px; color: var(--text-2); padding: 6px 2px; cursor: pointer; border-radius: var(--radius-lg); }
+.panel-row:hover { background: var(--row-hover); color: var(--text); }
+.panel-changes-line { font-size: 14px; font-weight: 500; padding: 4px 2px; }
+.panel-view-all { display: block; background: transparent; border: 0; color: var(--blue-text); font-size: 13px; padding: 10px 2px; cursor: pointer; }
+.panel-detail-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 6px; }
+.panel-back { background: transparent; border: 0; color: var(--text-2); font-size: 14px; cursor: pointer; padding: 0; }
+.panel-back:hover { color: var(--text); }
+.panel-detail-title { font-size: 14px; font-weight: 600; flex: 1; }
+
+/* Menu additions: danger (delete), shortcut keys, submenu arrows,
+   section headers (Codex "…" menu). */
+.menu-item.danger { color: var(--red); }
+.menu-item .menu-kbd { margin-left: auto; font-size: 12px; color: var(--text-3); font-family: var(--font-mono); }
+.menu-item .menu-sub-arrow { margin-left: auto; color: var(--text-3); }
+.menu-section { font-size: 12px; color: var(--text-3); padding: 8px 10px 4px; }
+
+/* Command palette: radio circle on chat rows. */
+.palette-item .p-radio { width: 14px; height: 14px; flex: none; border: 1.5px solid var(--border-heavy); border-radius: 50%; }
+
+/* Header bits: 临时聊天 button, 摘要 toggle, rail "!" button. */
+.temp-chat-btn { background: transparent; border: 0.5px solid var(--border); border-radius: var(--radius-full); padding: 5px 12px; font-size: 13px; font-weight: 500; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.temp-chat-btn:hover { color: var(--text); background: var(--btn-secondary-hover); }
+.summary-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.summary-toggle input { accent-color: var(--color-accent); }
+.rail-notif { font-size: 16px; font-weight: 600; }
+
+/* Sidebar: 置顶 options button. */
+.sb-pinned-opts { color: var(--text-3); }
+
+/* Settings: danger buttons, dividers, value+button rows, page-head row. */
+.btn.danger { color: var(--red); border-color: var(--red); }
+.set-divider { height: 0.5px; background: var(--border); margin: 14px 0; }
+.set-value-with-btn { display: flex; align-items: center; gap: 8px; }
+.set-head-row { display: flex; align-items: center; justify-content: space-between; }
+.set-head-row h1 { margin: 0; }

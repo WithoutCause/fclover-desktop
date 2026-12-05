@@ -71,17 +71,23 @@ export function ChatThread() {
       {s.chatMessages.map((m: ChatMessage) => (
         <div key={m.id} className="msg">
           {m.role === "user" ? (
+            /* Round 9 (Mac mac_chat_thread.jpg): no role header. A
+               centred timestamp sits above the message, and the user
+               message is a right-aligned bubble. */
             <>
-              <div className="msg-role"><span className="who">You</span>{m.time ? <span className="msg-time">{m.time}</span> : null}</div>
-              <div className="msg-text">{m.text}</div>
+              {m.time ? <div className="msg-time-center">{m.time}</div> : null}
+              <div className="msg-user-wrap">
+                <div className="msg user-bubble"><div className="msg-text">{m.text}</div></div>
+              </div>
             </>
           ) : m.role === "agent" ? (
+            /* Round 9 (Mac): no "ChatGPT · GPT-6.2" role header either —
+               the agent turn is plain text with a "用时 {duration} ›"
+               label above it. */
             <>
-              <div className="msg-role">
-                <span className="who">ChatGPT</span>
-                <span className="model">{m.model ?? "GPT-6.2"}</span>
-                {m.time ? <span className="msg-time">{m.time}</span> : null}
-              </div>
+              {m.duration ? (
+                <div className="msg-took">{s.t("chat.took", { duration: m.duration })} ›</div>
+              ) : null}
               <div className="msg-text">{m.text}</div>
               {m.iu ? (
                 <IUCardView

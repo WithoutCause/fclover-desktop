@@ -1,8 +1,12 @@
 /* 64px icon rail (user screenshot 2026-12-04 + logged-in screenshots).
-   Menus use the shared Menu/Popover components (outside-mousedown close). */
+   Menus use the shared Menu/Popover components (outside-mousedown close).
+   Round 9 (Mac mac_explore_menu.jpg): the 探索 (compass) menu holds the
+   same eight items as the "…" more menu — 项目 / 图像 / 健康 / 财务 /
+   站点 / 地图 / GPT / 代码审查 — each with a hover-only
+   "固定到侧边栏" button in the real app. */
 import { useState } from "react";
 import { useApp } from "../store";
-import { ACCOUNT_PROFILE, EXPLORE_TOOLS, type ExploreView } from "../data/mock";
+import { ACCOUNT_PROFILE } from "../data/mock";
 import { Menu, Popover, type MenuItemDef } from "./Menu";
 import {
   IconCalendar, IconCollapse, IconCompass, IconDots, IconFiles, IconHome,
@@ -19,23 +23,7 @@ export function IconRail() {
     setMenu((m) => (m && m.kind === kind ? null : { kind, anchor: e.currentTarget }));
   };
 
-  const openTool = (view: ExploreView) => {
-    if (view === "codex") { s.showApp("codex"); return; }
-    if (view === "chat") {
-      s.showApp("chatgpt");
-      s.showChatMode("chat");
-      s.setChatIsEmpty(false);
-      return;
-    }
-    s.showApp("chatgpt");
-    s.showSimple(view);
-  };
-
-  const exploreItems: MenuItemDef[] = EXPLORE_TOOLS.map((tool) => ({
-    key: tool.id,
-    label: tool.labelKey ? s.t(tool.labelKey) : tool.label ?? tool.id,
-    onClick: () => openTool(tool.view)
-  }));
+  const exploreItems: MenuItemDef[] = moreMenuItems(s);
 
   const avatarMenu = (
     <Popover anchor={menu?.kind === "avatar" ? menu.anchor : null} onClose={close}>
@@ -48,11 +36,11 @@ export function IconRail() {
       </div>
       <div className="menu-sep" />
       {([
-        { key: "pet", label: s.t("menu.showPet"), sub: "Alt+Super+P", onClick: () => { s.showApp("chatgpt"); s.showChatMode("chat"); s.pushChatNote("(Mock) Show Pet is a UI-only mock — the mini pet is not rendered here."); } },
+        { key: "pet", label: s.t("menu.showPet"), onClick: () => { s.showApp("chatgpt"); s.showChatMode("chat"); s.pushChatNote("(Mock) Show Pet is a UI-only mock — the mini pet is not rendered here."); } },
         { key: "invite", label: s.t("menu.inviteFriend"), onClick: () => { s.showApp("chatgpt"); s.showChatMode("chat"); s.pushChatNote("(Mock) Invite a friend is a UI-only mock — no invite is sent."); } },
         { key: "personalization", label: s.t("menu.personalization"), onClick: () => s.openSettings("personalization") },
         { key: "profile", label: s.t("menu.profile"), onClick: () => s.openSettings("account") },
-        { key: "settings", label: s.t("misc.settings"), sub: "Ctrl+,", onClick: () => s.openSettings("general") },
+        { key: "settings", label: s.t("misc.settings"), sub: "⌘,", onClick: () => s.openSettings("general") },
         { key: "help", label: s.t("menu.help"), sub: "›", onClick: () => { s.showApp("chatgpt"); s.showChatMode("chat"); s.pushChatNote("(Mock) Help is a UI-only mock — no help page opens."); } },
         { key: "logout", label: s.t("menu.logout"), onClick: () => { s.showApp("chatgpt"); s.showChatMode("chat"); s.pushChatNote("(Mock) Log out is disabled in this UI-only replica."); } }
       ] as MenuItemDef[]).map((it) => {
@@ -120,7 +108,17 @@ export function IconRail() {
       >
         <IconDots />
       </button>
-      <button className="rail-avatar" onClick={toggle("avatar")} title={ACCOUNT_PROFILE.displayName}>SH</button>
+      {/* Round 9 (Mac): a "!" button sits above the avatar at the
+          bottom of the rail. Its function is unverified — it is a
+          mock that notes itself, like the other mock rail actions. */}
+      <button
+        className="rail-btn rail-notif"
+        onClick={() => { s.showApp("chatgpt"); s.showChatMode("chat"); s.pushChatNote("(Mock) Notifications is a UI-only mock — its real action is unverified."); }}
+        title={s.t("misc.notifications")}
+      >
+        !
+      </button>
+      <button className="rail-avatar" onClick={toggle("avatar")} title={ACCOUNT_PROFILE.displayName}>无</button>
       {menu?.kind === "explore" ? <Menu anchor={menu.anchor} items={exploreItems} onClose={close} /> : null}
       {menu?.kind === "more" ? <Menu anchor={menu.anchor} items={moreMenuItems(s)} onClose={close} /> : null}
       {menu?.kind === "avatar" ? avatarMenu : null}

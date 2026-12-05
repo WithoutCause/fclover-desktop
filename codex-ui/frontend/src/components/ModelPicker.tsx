@@ -2,19 +2,62 @@
    - Standard (Chat/Work): single list, verified by
      logged-in-07b-model-picker.png: GPT-6.2 (current) / GPT-6 /
      GPT-5.6 with the note "Leaving on December 23".
-   - Codex (round 8, Mac mac_model_picker.jpg): two levels. First a
-     small menu — Enable quick mode / Select model / Reset to default /
-     Effort — then the model list: Default ("Recommended set of
-     models") plus the Sol/Astra/Terra/Luna variants, checked on the
-     current selection. The list scrolls; anything below GPT-5.6 Luna
-     is unverified. */
+   - Codex (round 8, Mac mac_model_picker.jpg; round 9,
+     mac_model_picker_models.jpg / mac_model_picker_effort.jpg): two
+     levels. First a small menu — Enable quick mode / Select model /
+     Reset to default / Effort — then the model list: Default
+     ("Recommended set of models") plus the Sol/Astra/Terra/Luna
+     variants, checked on the current selection. The list ends at
+     GPT-5.6 Luna, nothing below it. The Effort level is a slider panel
+     (tier label + current model + slider), not a tier list. */
 import { useState } from "react";
 import { CODEX_DEFAULT_RESOLVED, CODEX_MODELS, EFFORTS, EFFORT_KEYS, MODELS, type BaseModel } from "../data/mock";
 import { useApp } from "../store";
 import { Popover } from "./Menu";
-import { IconCheck } from "./Icons";
+import { IconCheck, IconReset, IconSparkle } from "./Icons";
 
 type Level = "menu" | "models" | "effort";
+
+/* Round 9 (Mac mac_model_picker_effort.jpg): the effort control is a
+   continuous slider panel, not a list of tiers — sparkle + current tier
+   + reset at the top, the current model ("GPT-6.1 Sol ›", jumping to the
+   model list) below it, then the slider. The slider snaps to the four
+   tiers (Low / Medium / High / Max); the number of stops is the replica's
+   model, the Mac shot only shows one handle position (~75%). Shared by
+   the Codex picker's effort level and the Chat capsule's effort pill. */
+export function EffortSliderPanel({
+  effort, onEffort, modelName, onModelClick, onReset
+}: {
+  effort: string;
+  onEffort: (e: string) => void;
+  modelName?: string;
+  onModelClick?: () => void;
+  onReset: () => void;
+}) {
+  const s = useApp();
+  const idx = Math.max(0, EFFORTS.indexOf(effort));
+  return (
+    <>
+      <div className="ep-head-row">
+        <span className="ep-spark"><IconSparkle size={14} /></span>
+        <span className="ep-tier">{s.t(EFFORT_KEYS[idx])}</span>
+        <button className="icon-btn ep-reset" onClick={onReset} title={s.t("picker.resetDefault")}>
+          <IconReset size={14} />
+        </button>
+      </div>
+      {modelName && onModelClick ? (
+        <button className="ep-model" onClick={onModelClick}>{modelName} ›</button>
+      ) : null}
+      <input
+        type="range" min={0} max={3} step={1} value={idx}
+        className="ep-slider"
+        style={{ "--fill": `${(idx / 3) * 100}%` } as React.CSSProperties}
+        aria-label={s.t("comp.thinkingEffort")}
+        onChange={(e) => onEffort(EFFORTS[Number(e.target.value)])}
+      />
+    </>
+  );
+}
 
 export function ModelPicker({
   value, label, onPick, variant = "standard", onPickCodex
@@ -112,16 +155,18 @@ export function ModelPicker({
                   <button className="menu-back" onClick={() => setLevel("menu")} aria-label={s.t("picker.back")}>‹</button>
                   {s.t("picker.effort")}
                 </div>
-                {EFFORTS.map((e, i) => (
-                  <button
-                    key={e}
-                    className={"menu-item" + (e === s.codexEffort ? " selected" : "")}
-                    onClick={() => { s.setCodexEffort(e); close(); }}
-                  >
-                    <span>{s.t(EFFORT_KEYS[i])}</span>
-                    <span className="menu-check"><IconCheck size={13} /></span>
-                  </button>
-                ))}
+                <div className="effort-pop-in">
+                  <EffortSliderPanel
+                    effort={s.codexEffort}
+                    onEffort={(e) => s.setCodexEffort(e)}
+                    modelName={s.codexModel === "Default" ? CODEX_DEFAULT_RESOLVED.model : s.codexModel}
+                    onModelClick={() => setLevel("models")}
+                    /* Reset target is unverified (the button was not
+                       clicked on the Mac); it restores the account's
+                       observed default effort, High. */
+                    onReset={() => s.setCodexEffort("High")}
+                  />
+                </div>
               </>
             )}
           </Popover>

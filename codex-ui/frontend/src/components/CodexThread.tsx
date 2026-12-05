@@ -135,7 +135,7 @@ function DiffSummaryMessage({ m }: { m: Extract<ThreadMessage, { role: "diffSumm
         <button className="btn" onClick={() => setReverted(true)}>{s.t("thread.revert")}</button>
         <button
           className="btn primary"
-          onClick={() => { s.setPanel("diff"); s.setPanelOpen(true); }}
+          onClick={() => { s.setPanel("diff"); s.setPanelDetail("diff"); s.setPanelOpen(true); }}
         >
           {s.t("thread.viewChanges")}
         </button>
@@ -156,24 +156,26 @@ function MessageView({ m }: { m: ThreadMessage }) {
   if (m.role === "diffSummary") {
     return <DiffSummaryMessage m={m} />;
   }
-  if (m.role === "user") {
+  if (m.role === "quota") {
+    /* Round 9 (Mac mac_codex_thread.jpg): the "目标使用受限" card under
+       the diff summary — detail line plus the countdown. */
     return (
-      <>
-        <div className="msg-role"><span className="who">You</span>{m.time ? <span className="msg-time">{m.time}</span> : null}</div>
-        <div className="msg-text">{m.text}</div>
-      </>
+      <div className="quota-card">
+        <div className="quota-title">{s.t("thread.targetLimited")}</div>
+        <div className="quota-detail">{m.detail}</div>
+        <div className="quota-count">{m.countdown}</div>
+      </div>
     );
   }
+  if (m.role === "user") {
+    /* Round 9 (Mac mac_codex_thread.jpg): the user message is plain
+       text, no "You" header and no bubble. */
+    return <div className="msg-text">{m.text}</div>;
+  }
   if (m.role === "agent") {
-    return (
-      <>
-        <div className="msg-role">
-          <span className="who">Codex</span><span className="model">{s.codexModelLabel(s.currentThread.model)}</span>
-          {m.time ? <span className="msg-time">{m.time}</span> : null}
-        </div>
-        <div className="msg-text">{m.text}</div>
-      </>
-    );
+    /* Round 9 (Mac): no "Codex · GPT-6.2 Sol" role header on agent
+       turns either — plain text. */
+    return <div className="msg-text">{m.text}</div>;
   }
   if (m.role === "plan") {
     const done = m.steps.filter((x) => x.state === "done").length;

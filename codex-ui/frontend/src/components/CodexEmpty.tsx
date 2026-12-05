@@ -9,7 +9,7 @@
    is "随心输入". The four suggestion tiles of the old independent
    Codex app are gone — the real empty state has none. */
 import { useApp } from "../store";
-import { SIDEBAR_THREADS } from "../data/mock";
+import { PROJECT_SUGGESTIONS, SIDEBAR_THREADS } from "../data/mock";
 import { Composer } from "./Composer";
 import { IconCloudTerminal, IconSparkle } from "./Icons";
 import type { VoiceLang } from "../store";
@@ -44,6 +44,11 @@ export function CodexEmpty() {
      (vibekanban研究 on the Mac); fall back to the current thread. */
   const project = (s.sidebarActiveId ? SIDEBAR_THREADS[s.sidebarActiveId]?.project : undefined)
     ?? s.currentThread.project;
+  /* Round 9 (Mac mac_codex_empty.jpg): the mlms empty state shows a
+     suggestion chip above the banner; other projects show none. The
+     "…" pill in the project row also appears only for mlms — what
+     opens it is unverified. */
+  const suggestion = PROJECT_SUGGESTIONS[project];
   return (
     <div id="emptyState" className="scroll" style={{ display: "flex", flexDirection: "column" }}>
       <div className="empty-inner" style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
@@ -51,13 +56,18 @@ export function CodexEmpty() {
         <h1>{s.t("empty.titleInProject", { project })}</h1>
       </div>
       <div style={{ flex: "none", padding: "0 20px 10px" }}>
+        {suggestion ? (
+          <button className="empty-suggestion" onClick={() => s.sendCodex(suggestion)}>
+            {suggestion}
+          </button>
+        ) : null}
         <div className="empty-banner-wrap">
           <UsageBanner />
         </div>
         <div className="empty-project-row">
-          <span>{s.t("empty.thisComputer")}</span>
-          <span className="crumb-sep">/</span>
-          <span>{project}</span>
+          <span className="empty-chip">{s.t("empty.thisComputer")}</span>
+          <span className="empty-chip">{project}</span>
+          {project === "mlms" ? <span className="empty-chip empty-chip-more">…</span> : null}
         </div>
         <Composer
           variant="codex"

@@ -701,6 +701,157 @@ VM 实拍一致；1280×800 无溢出、无裁切。
   Full access 等仍显示英文原始状态值，中文界面下也如此；未改。
 - 本轮未 push、未建仓、未动 Mac 上任何文件。
 
+### 第九轮：Mac 现场对比补全（2026-12-05）
+
+方法：第八轮只拿到 4 张 Mac 实拍后，用户要求“全部对比过”，
+并坐到 Mac 前及时点确认。第二次尝试（会话 cc-6）按只读规则
+操作配对的 sjl的MacBook Pro（Intel，macOS 26.6.2，ChatGPT
+统一版 26.1205.10035，已登录），不发消息、不跑任务、不改设置、
+不在输入框打字。22 张 Mac 截图存于 `qa/round9-mac/`：
+`mac_chat_home.jpg`、`mac_chat_thread.jpg`、
+`mac_chat_more_menu.jpg`、`mac_chat_share.jpg`、
+`mac_command_palette_chat.jpg`、
+`mac_command_palette_codex.jpg` /
+`mac_command_palette_codex_scrolled.jpg` /
+`mac_command_palette_codex_bottom.jpg`、
+`mac_avatar_menu.jpg`、`mac_settings_account.jpg`、
+`mac_settings_appearance.jpg`、`mac_settings_general.jpg`、
+`mac_settings_voice.jpg`、`mac_settings_config_work.jpg`、
+`mac_settings_config_codex.jpg`、
+`mac_model_picker_effort.jpg`、
+`mac_model_picker_models.jpg`、`mac_pinned_options.jpg`、
+`mac_codex_thread.jpg`、`mac_codex_thread_menu.jpg`、
+`mac_explore_menu.jpg`、`mac_codex_empty.jpg`（重拍）。
+复刻对照图用 `qa/shot.mjs` 重截（`r9_before_*.png` 为改前、
+`r9_after_*.png` 为改后，1440×900，中文界面；另有
+`r9_after_palette_codex_bottom.png` 滚到底核对“你的 Dot”）。
+Mac 尺寸 1792×1120 与复刻 QA 尺寸不同，只比布局内容，不把
+纯尺寸差当 bug。深色实拍没拿到：外观页的深色缩略图不暴露为
+可点击 AX 控件，两次坐标点击无效，Mac 留在浅色；深色仍按
+47 张实拍校准。
+
+差异表（Mac 实拍 vs 复刻改前）：
+
+| # | 视图 | 差异 | 依据 |
+|---|---|---|---|
+| 1 | 模型选择器“强度” | 复刻是 Low/Medium/High/Max 四档列表；真实是滑杆面板——顶部 ✦ + 当前档位 + 重置圆箭头，下方“{模型} ›”（点进模型列表），再下方是蓝色填充滑杆（手柄约 75%） | mac_model_picker_effort.jpg |
+| 2 | 命令面板 | 复刻两模式都是 7 个 tab，Chats 区 18 行（5 条聊天 + 13 条侧边栏线程），Space 有 5 个文件，"Your dot" 在 Chat 模式也有；真实 Chat 模式 5 个 tab（全部/聊天/操作/资料空间/用户），Codex 模式 7 个（+ 文件/文本），Chats 区每模式 5–6 行（单选圈 + 右侧项目标签），Space 只有 2 个 md 文件，最近的文件（Codex 专用，13 项，带仓库路径）排在 Space 之后，"Your dot" 只在 Codex 模式、排在最后；快捷键是 ⌘N/⌘O（复刻 Ctrl+N/Ctrl+O），搜索框是 ✦ 不是放大镜 | mac_command_palette_chat.jpg、mac_command_palette_codex*.jpg |
+| 3 | Chat 顶栏 | 复刻首页与线程共用一套顶栏（标题 + 面包屑“Chat · GPT-6.2” + 分段开关 + 分享小弹窗）；真实首页只有居中分段开关 + 右侧“临时聊天”按钮，线程只有标题 + `< >` + `…`（单项“在新聊天中创建分支”）+ 分享（弹窗）+ 摘要开关（已勾选）+ 面板开关，无分段开关、无面包屑 | mac_chat_home.jpg、mac_chat_thread.jpg |
+| 4 | Chat 首页 | 复刻标题“今天想聊点什么？”、3 条英文近期任务、无底部说明；真实标题“我们从哪里开始？”、2 条近期任务（“制定 OSQC 实时语音落表地计划”“每周一汇总云原生基础设施的重要更新、安全公告及升级兼容性变化”）、底部免责声明“ChatGPT 是 AI，可能会犯错。请核实重要信息。” | mac_chat_home.jpg |
+| 5 | Chat 胶囊力度 pill | 复刻中文界面仍显示英文 "Medium ▾"；真实显示“中 ▾” | mac_chat_home.jpg |
+| 6 | Codex 线程“…”菜单 | 复刻 4 项（重命名/创建副本/归档/删除对话）；真实 9 项：重命名 R、置顶聊天 P、在新窗口中打开 W、创建聊天分叉、复制 ›、归档 A、删除（红色），再加项目分区（vibekanban研究）：移至项目 ›、从“vibekanban研究”中移除 | mac_codex_thread_menu.jpg |
+| 7 | 分享 | 复刻是迷你弹窗（只有复制链接）；真实是居中弹窗：标题“分享 {线程名}”、隐私说明 + 了解更多、预览卡（用户气泡右 + 助手文本）、底部“任何拥有此链接的人都可以查看此对话”+ 复制链接按钮 | mac_chat_share.jpg |
+| 8 | 设置页 | 复刻常规页只有语言选择、语音页只有语言选择、配置页是通用占位、账户页有头像大卡、导航只有 3 组；真实常规页 11 行（默认权限/完整访问权限开关、项目外聊天文件夹 /Users/sjl/Documents/Codex、默认文件打开位置 Zed、应用语言 自动检测、在菜单栏中显示、关闭窗口前确认、默认使用完整视图、运行时防止系统休眠、自动归档 永不、压缩历史记录），语音页 11 行（麦克风/语言 自动检测/语音聊天 Juniper/语音聊天快捷键 关闭/屏幕上下文/听写/全局听写/单击快捷键/系统权限/最近录音 暂无录音），配置页有 Codex | 工作分段（工作：GPT-6.1 Sol、轻度、标准、上下文 500,000、自动压缩 450,000、按请求、只读、网络关闭、网页搜索关闭；Codex：用户配置、config.toml、按请求、完整访问权限、实时、模型默认、自动、工具开关、诊断、重新安装工具、当前版本 26.1205.10035），账户页无头像卡、有删除账户行，外观页底部有重置为默认设置，导航分 5 组（个人资料/账户/应用/数据与隐私/集成），个人资料项显示“无故 ↗” | mac_settings_general.jpg、mac_settings_voice.jpg、mac_settings_config_codex.jpg、mac_settings_config_work.jpg、mac_settings_account.jpg、mac_settings_appearance.jpg |
+| 9 | 线程右侧面板 | 复刻是 Diff/终端/审查/PR 四 tab；真实是单面板：Codex 线程标题“输出内容”（创建输出内容、侧边聊天“进程多少了？”、来源 ChatGPT App Tools、查看全部），Chat/Work 线程标题“更改”（“mlms · main +2,002 −25”、输出内容、创建输出内容、来源 3 个 codex-clipboard 文件、查看全部）；面板在 Chat/Work 线程也有 | mac_codex_thread.jpg、mac_chat_thread.jpg |
+| 10 | Codex 空状态项目行 | 复刻是文本“此计算机 / {项目}”；真实是灰条里的两个 pill（此计算机、{项目}），mlms 还多一个 "…" pill 与一条建议 chip（“补齐仪器信息迁移的可观察列表，确认这轮全量刷新结果”） | mac_codex_empty.jpg |
+| 11 | 侧边栏 | 复刻 Chat 模式是“新建对话/新建工作/最近/项目（Q4 AI research 等）/开始使用卡片”；真实两模式共享结构：新聊天 + Dot、置顶（3 条线程 + 展开的 mlms 文件夹 5 条线程，置顶头有选项菜单：最近更新/手动排序 ✓）、项目（Chat：vibekanban研究/技术调研/MyGo/装修识图测试/osqc；Codex：vibekanban研究/osqc/yageer-boot/head-swap/fclover_v2/head-swap）、最近 ›（折叠）；无“开始使用”卡片（该账号已用过） | mac_chat_home.jpg、mac_codex_empty.jpg、mac_pinned_options.jpg |
+| 12 | 图标栏 | 复刻探索菜单是另一套工具列表、头像是 "SH"、设置快捷键 "Ctrl+,"、智能伙伴有 "Alt+Super+P" 副标、无 "!" 按钮；真实探索菜单与“…”菜单相同（项目/图像/健康/财务/站点/地图/GPT/代码审查）、头像是“无”、设置快捷键 "⌘,"、智能伙伴无副标、头像上方有一个 "!" 按钮（功能未核实） | mac_explore_menu.jpg、mac_avatar_menu.jpg |
+| 13 | Chat 线程消息 | 复刻有 "You/ChatGPT · GPT-6.2" 角色头、用户消息左对齐纯文本；真实无角色头，用户消息是居中时间戳（“11月26日 16:00”）+ 右对齐气泡，agent 回合是纯文本 + 上方“用时 8m 2s ›”标签 | mac_chat_thread.jpg |
+| 14 | Codex 线程 | 复刻 agent/用户行有角色头、无“目标使用受限”卡；真实无角色头（用户纯文本、无气泡），diff 汇总卡下方有“目标使用受限”卡（23h 53m 59s 倒计时） | mac_codex_thread.jpg |
+
+修的内容（全部以 Mac 实拍为准）：
+- 强度改成滑杆面板（`EffortSliderPanel`，ModelPicker 与
+  Chat 胶囊共用）：✦ + 档位 + 重置圆箭头、“{模型} ›”跳模型
+  列表、蓝色填充滑杆（四档吸附；档位数与重置目标未在 Mac
+  上验证，见未核实清单）；Chat 胶囊力度 pill 改成本地化
+  档位名（中文“中”）。
+- 命令面板按模式分 tab（Chat 5 / Codex 7，顺序
+  全部/聊天/操作/资料空间/[文件/文本]/用户）、Chats 区限流
+  （Codex 5 条 vibekanban/fclover 线程，Chat 5 条近期 +
+  “调研一下 github”排第二）、Space 只留 2 个 md、最近的
+  文件（Codex 专用，13 项带仓库路径）、"Your dot" 只在
+  Codex 模式排最后、快捷键 ⌘N/⌘O、搜索框 ✦、聊天行单选圈
+  + 右侧项目标签。
+- Chat 顶栏拆分（首页：分段开关 + 临时聊天；线程：标题 +
+  `< >` + `…` 单项 + 分享弹窗 + 摘要开关 + 面板开关）、
+  首页标题/近期任务/底部免责声明、线程消息布局（居中时间
+  戳 + 右对齐气泡、agent“用时 {duration} ›”标签、无角色
+  头）。
+- Codex "…" 菜单 9 项（含项目分区与红色删除）、分享弹窗
+  新组件 `ShareDialog`（Chat 与 Codex 共用）、Codex 空状态
+  顶栏去掉标题/…/分享/摘要、线程去掉角色头、补“目标使用受
+  限”卡。
+- 右侧面板改成单面板输出布局（Codex“输出内容”/Chat“更改”，
+  含创建输出内容、侧边聊天、来源、查看全部），旧四 tab
+  （Diff/终端/审查/PR）退为详情视图（查看全部/创建输出内容
+  进入，带返回按钮）；面板在 Chat/Work 线程也出现，Work
+  线程顶栏加面板开关。
+- 设置页：常规/语音/配置三页按 Mac 全量重写（配置页
+  Codex | 工作分段）、账户页去头像卡、加删除账户行、外观页
+  加重置为默认设置、导航分 5 组、个人资料项显示“无故 ↗”、
+  “profile”页指向账户页；应用语言与语音语言均支持自动检测
+  （`langAuto`/`voiceLangAuto`，默认开）。
+- 空状态项目行改成灰条双 pill（mlms 加 "…" pill 与建议
+  chip）、横幅文案更新为 22:54 版。
+- 侧边栏两模式共享结构（新聊天 + Dot、置顶 + 项目 + 最近
+  ›）、置顶选项菜单（最近更新/手动排序 ✓）、按模式分项目列
+  表、mlms 文件夹默认展开 5 条线程、去掉“开始使用”卡片渲
+  染（新账号仍显示，见未核实清单第 8 项注）。
+- 图标栏：探索菜单与“…”菜单同款 8 项、头像“无”、设置快捷
+  键 "⌘,"、智能伙伴去副标、头像上方加 "!" 按钮（功能未核
+  实，模拟提示）。
+- i18n：en/zh-CN 各 340 → 479，key 集一致；新增键全部成对
+  （home.disclaimer、misc.tempChat/summary/notifications、
+  menu.branchNewChat/pinChat/openNewWindow/forkChat/copy/
+  moveToProject/removeFromProject、share.privacy/learnMore/
+  anyoneLink/copied/dialogTitle、cmd.recentFiles、chat.took、
+  panel.outputs/changes/createOutput/sideChat/sources/viewAll/
+  back、thread.targetLimited、set.* 常规/语音/配置全量、
+  side.pinnedOptions）；删 4 个未用键
+  （set.voiceChatVoice、set.dictationInput 及其 Sub）。
+
+验证（2026-12-05，全部通过）：`bun run build:web`（tsc +
+vite，JS 385.71 kB、CSS 76.27 kB）、`bun run test`（Menu
+测试 5/5）、`node scripts/check-i18n.ts`（en/zh-CN 各 479，
+key 集一致）、`go vet ./...`、`go build` 通过；`dist/` 静
+态 serve 各路径 200；源码 grep 无 `fetch(`/`XMLHttpRequest`/
+`WebSocket`、无外部 http 链接、无 emoji（➜/✓/✦ 为既有文
+本符号）；两个预览用 `python3 gen_preview.py` 重新生成
+（454,731 / 454,727 字节，widget 版 localStorage 0 次）。
+干净克隆构建验证：拷工程到 /tmp（不含 node_modules/dist/
+二进制），`bun install`（99 包）+ `bun run build:web` +
+`go vet` + `go build` 均通过。重截复核
+（`qa/round9-mac/`，`r9_after_*.png`，1440×900，中文界面）：
+Chat 首页（标题、2 条近期、免责声明、"中 ▾"、临时聊天）、
+Chat 线程（顶栏、居中时间戳、右气泡、“用时 8m 2s ›”、
+“更改”面板）、Codex 空状态（云朵、项目标题、横幅、灰条双
+pill、随心输入）、Codex 线程（9 项菜单、分享弹窗、“目标使
+用受限”卡、“输出内容”面板）、命令面板两模式（tab 数、
+Chats 行数、Space 2 文件、最近的文件 13 项、“你的 Dot”在
+底部）、模型选择器两级（第一级四项、强度滑杆面板）、头像/
+探索菜单、设置常规/外观页均与 Mac 实拍一致。重截中修了 3
+处问题：`chat.took` 模板占位符 `{time}` 与组件传参
+`{duration}` 不匹配（渲染出字面“{time}”）、命令面板
+Chats 区 18 行过长、强度面板头行因 CSS 选择器缺
+`.effort-pop` 祖先而换行。
+
+第八轮 12 项回归检查（本轮重截复核，均在）：
+两级模型选择器、云朵 hero、项目标题、空状态横幅、“随心
+输入”、模型+力度合一按钮、精简线程顶栏、diff 汇总卡、无
+chips 行、“和 Codex 一起工作”、命令面板 7 tab + Your
+dot 均在；第 12 项“线程 agent 标识按线程显示模型+力度”
+被第九轮证据取代——Mac 线程回合根本没有角色头与模型标识，
+复刻已按 Mac 去掉角色头（不是退化）。
+
+修不了 / 未修（诚实清单）：
+- Mac 专属项不当 bug 修：红绿灯窗口按钮、原生菜单栏、系统
+  字体渲染。
+- 用量横幅中英文翻转：本轮又观察到同一会话内多次翻转
+  （EN→CN→EN→CN→EN），触发条件未明；复刻保持中文横幅，
+  记入未核实清单。
+- 深色模式：Mac 上两次点深色缩略图无效（缩略图不暴露为可
+  点击 AX 控件），未拿到深色实拍；深色仍按 47 张实拍校准。
+- Work 代码型线程：Mac 的“你好”是第二种 Work 线程（代码
+  工作 + “更改”面板），复刻 WorkView 仍为研究报告型线程，
+  未重建，记入未核实清单。
+- 启用快速模式：未点击（避免改用户设置），行为未核实。
+- 强度滑杆档位/重置目标、"!" 按钮功能、mlms "…" pill、
+  侧边栏“展开显示”链接、命令面板“用户”tab：未核实/未做，
+  见未核实清单。
+- 底部状态栏是复刻自有 chrome（真实应用没有），其中 Local /
+  Full access 等仍显示英文原始状态值，中文界面下也如此；未改。
+- 本轮未 push、未建仓、未动 Mac 上任何文件。
+
 ## 来源与未核实清单（第五轮，2026-12-04 夜）
 
 来源（拆解在旁聊完成，本仓库只复用其结论）：
@@ -733,7 +884,8 @@ Shell 从词标行 + 导航列表改成窄图标栏 + Codex 侧边栏；圆角�
 缩放、间距、工具栏、导航行、动效、diff 颜色、强调蓝未变。
 
 未核实清单（指南第 16 节 12 项，第六轮后剩 10 项，第八轮新增 7 项，
-共 17 项，一律未写进正式 token 表，也不在本仓库的界面里当事实呈现）：
+第九轮核实 6 项、新增 10 项，共 21 项，一律未写进正式 token 表，
+也不在本仓库的界面里当事实呈现）：
 1. 图标栏 CSS 宽度（JS 运行时计算；截图分隔线在 x=96 设备像素，
    但缩放比未知；前端保持 64px 近似值）。
 2. 线程内容默认宽度（`:root` 为 `none`；前端沿用 48rem 内容列，
@@ -754,23 +906,54 @@ Shell 从词标行 + 导航列表改成窄图标栏 + Codex 侧边栏；圆角�
 10. 深色模式各 token 的屏幕实测值（只给了 `light-dark()` 解析值，
     未在深色实拍中逐 token 验证；外观页 Background #181818 已由
     logged-in-46 核实）。
-11. （第八轮）模型选择器第一级里“强度”子菜单的具体选项——只看到
-    “强度”入口，未点开；复刻沿用 Low/Medium/High/Max 四档，按钮
-    上显示为 Light/Medium/High/Max。
-12. （第八轮）模型列表在 GPT-5.6 Luna 之下的尾部——滚动尝试因 Mac
-    端审批超时未完成。
-13. （第八轮）Chat 首页、Chat 线程、命令面板、设置页、头像菜单、
-    更多菜单的 Mac 现场实拍——审批超时未截到；仍沿用 47 张实拍
-    与 VM 实拍。
-14. （第八轮）线程右侧“输出内容”面板的触发条件——Mac 线程显示的
-    是输出内容面板，复刻仍用 Diff/终端/审查/PR；单次观察，未改。
-15. （第八轮）用量横幅中英文翻转——Mac 上点开模型选择器后横幅从
-    中文变英文，原因未明；复刻保持中文横幅。
-16. （第八轮）“…”更多菜单与分享弹窗的具体内容——未在 Mac 上点开；
-    复刻用重命名/创建副本/归档/删除对话等通用项占位，属模拟。
-17. （第八轮）上下文压缩提示与“你已达到使用上限”行的准确文案——
-    Mac 截图只确认了后者中文原文；前者为复刻拟写的模拟文案；
-    快速模式（启用快速模式）的实际行为也只看到开关入口，未验证。
+11. （第九轮）强度滑杆的精确档位与重置目标——Mac 证实是连续滑杆
+    不是档位列表；复刻滑杆按 Low/Medium/High/Max 四档吸附、重置
+    回 High，档位数与重置目标未在 Mac 上验证（重置按钮未点）。
+12. （第九轮）启用快速模式的实际行为——只看到入口，未点击（避免
+    改用户设置），未验证。
+13. （第九轮）用量横幅中英文翻转——第八轮与第九轮都观察到翻转，
+    第九轮同一会话内多次翻转（EN→CN→EN→CN→EN），触发条件未明；
+    复刻保持中文横幅。
+14. （第九轮）“!” rail 按钮的功能——Mac 侧边栏底部头像上方的
+    "!"，未点击，未核实；复刻为模拟提示。
+15. （第九轮）mlms 空状态项目行的 "…" pill 与侧边栏“展开显示”
+    链接——Mac 有，触发内容未点开；复刻 "…" 只做展示、“展开
+    显示”未实现。
+16. （第九轮）Work 代码型线程——Mac 的“你好”是第二种 Work 线程
+    （代码工作 + “更改”面板）；复刻 WorkView 仍为研究报告型线
+    程，未重建。
+17. （第九轮）深色模式新鲜实拍——Mac 上两次点深色缩略图无效
+    （缩略图不暴露为可点击 AX 控件），未拿到；深色仍按 47 张
+    实拍校准（Background #181818 等）。
+18. （第九轮）其余设置子页——家长控制、受信任联系人、使用情况
+    和计费、购买礼品卡、通知、个性化、迷你界面和智能伙伴、键盘
+    快捷键、导入、已归档的聊天、设备存储、数据管理、插件、密码、
+    电脑操控、应用快照、浏览器及集成组后半部分未在 Mac 上逐页
+    核实；导航在“浏览器”之后的部分未拍到，集成组后半的归属未
+    核实。
+19. （第九轮）设置页各行副文案——Mac 实拍只确认了行标题与值，
+    副文案多为复刻拟写。
+20. （第九轮）Chat 线程输入框占位“随便问点什么…”——Mac 线程实拍
+    未单独确认（首页“询问 ChatGPT”已核实）。
+21. （第九轮）命令面板“用户”tab 的内容与“文本”tab 的筛选行为——
+    Mac 上未验证（无用户数据）；复刻“用户”tab 为空态、“文本”
+    tab 显示聊天线程。
+
+已从清单去掉（第九轮，2026-12-05 Mac 现场对比核实）：
+- 原第 11 项“强度”子菜单：真实是滑杆面板（✦ + 档位 + 重置、
+  “{模型} ›”、蓝色填充滑杆），不是档位列表。
+- 原第 12 项模型列表尾部：列表止于 GPT-5.6 Luna，其下无内容。
+- 原第 13 项 Chat 首页、Chat 线程、命令面板、设置页、头像菜单、
+  更多菜单的 Mac 现场实拍：22 张 Mac 截图已补齐（见第九轮）。
+- 原第 14 项线程右侧“输出内容”面板：Mac 线程显示单面板输出
+  布局（Codex“输出内容”/Chat“更改”），已按 Mac 重做；触发条
+  件为“打开的线程”，由两张 Mac 线程实拍确认。
+- 原第 16 项“…”更多菜单与分享弹窗：Codex 线程“…”菜单 9 项
+  与分享弹窗内容已按 Mac 实拍重做。
+- 原第 17 项上下文压缩提示与“你已达到使用上限”行文案：Mac
+  线程实拍确认中文原文（“上下文已自动压缩”“你已达到使用上
+  限。升级套餐或充值额度以继续，或在 22:54后重试。”）；快速
+  模式行为仍未核实，见新第 12 项。
 
 已从清单去掉（第八轮，2026-12-05 Mac 现场对比核实）：
 - Codex 模型选择器变体列表：Default（推荐模型集）+ GPT-6.2
@@ -811,9 +994,13 @@ GPT-5.6，Codex 默认 GPT-6.2 Sol Light，Work 默认 GPT-6.1 Sol Light），
 头像/更多菜单以 47 张登录后实拍为准（见第六轮清单）。第八轮起，
 Codex 模型选择器、空状态（额度用完时）与线程内容结构的最新依据
 是 2026-12-05 的 Mac 现场对比（`qa/round8-mac/`，见第八轮），
-命令面板的最新依据补上 VM 现场实拍 `qa/round7-live/`。线程、文件、
-diff、终端输出均为虚构的假数据（vk-report 线程的 diff 汇总除外，
-其文件名与数量取自 Mac 实拍）。
+命令面板的最新依据补上 VM 现场实拍 `qa/round7-live/`。第九轮起，
+Chat 首页/线程、命令面板两模式、设置页（常规/语音/配置/账户/
+外观）、头像/探索菜单、线程“…”菜单、分享弹窗、右侧输出面板、
+侧边栏结构的最新依据是 2026-12-05 的 Mac 现场对比
+（`qa/round9-mac/`，22 张，见第九轮）。线程、文件、diff、终端
+输出均为虚构的假数据（vk-report 线程的 diff 汇总除外，其文件名
+与数量取自 Mac 实拍）。
 
 ## 明确不做的事
 

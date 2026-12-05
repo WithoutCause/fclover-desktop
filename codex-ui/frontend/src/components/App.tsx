@@ -1,5 +1,6 @@
-/* App shell: icon rail, sidebar, centre view, right panel (Codex only),
-   status bar, command palette and customize dialog overlays.
+/* App shell: icon rail, sidebar, centre view, right panel (any open
+   thread: Codex "输出内容" or Chat/Work "更改"), status bar, command
+   palette and customize dialog overlays.
    ⌘K / Ctrl+K opens the command palette. */
 import { useEffect } from "react";
 import { StoreProvider, useApp } from "../store";
@@ -47,8 +48,15 @@ function Shell() {
 
   /* Round 7 (logged-in-03): the fresh empty Codex state has no right
      panel — Diff/Terminal/Review/PR only appear once a thread with
-     changes is open. */
-  const showPanel = s.app === "codex" && s.panelOpen && !s.showingEmpty;
+     changes is open. Round 9 (Mac mac_chat_thread.jpg): the "更改"
+     panel appears in Chat/Work threads too, so the panel shows in any
+     open thread, not just Codex. */
+  const showPanel =
+    s.panelOpen && (
+      (s.app === "codex" && !s.showingEmpty) ||
+      (s.view === "chat" && !s.chatIsEmpty) ||
+      (s.view === "work" && !s.workIsEmpty)
+    );
   const cls = [
     showPanel ? "" : "no-panel",
     s.sidebarCollapsed ? "side-collapsed" : ""
