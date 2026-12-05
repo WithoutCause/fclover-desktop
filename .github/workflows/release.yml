@@ -1,5 +1,5 @@
 # Build the MyGo desktop app on Linux / Windows / macOS and publish the
-# three binaries as a GitHub Release.
+# binaries as a GitHub Release (macOS ships two builds: Intel + Apple Silicon).
 #
 # Triggers:
 #   - push a version tag, e.g. `git push origin v0.1.0`
@@ -41,6 +41,9 @@ jobs:
           - os: macos-latest
             name: macos-arm64
             binary: fclover-desktop-macos-arm64
+          - os: macos-15-intel
+            name: macos-intel
+            binary: fclover-desktop-macos-intel
     defaults:
       run:
         working-directory: codex-ui
