@@ -2,7 +2,7 @@
    panel toggle), then the empty state or the thread, then the composer
    with context chips. */
 import { useApp } from "../store";
-import { CodexEmpty } from "./CodexEmpty";
+import { CodexEmpty, UsageBanner } from "./CodexEmpty";
 import { CodexThread } from "./CodexThread";
 import { Composer } from "./Composer";
 import { NavHistory } from "./NavHistory";
@@ -84,6 +84,14 @@ export function CodexView() {
             </button>
           </div>
           <div className="composer-hint">{s.t("comp.hintCodex")}</div>
+        </div>
+      ) : null}
+      {/* Round 7: usage banner lives in the thread view, pinned below the
+          composer (logged-in-08 shows the same placement in Work); the
+          fresh empty state (logged-in-03) has no banner. */}
+      {!s.showingEmpty ? (
+        <div className="thread-banner-wrap">
+          <UsageBanner />
         </div>
       ) : null}
     </section>

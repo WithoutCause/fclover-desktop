@@ -493,6 +493,78 @@ node_modules、无 dist、无二进制、无 mygo-upstream）拷到 `/tmp` 后
 测试；设置页除上述 7 页外只有标题+副标题；Work 空状态与 Codex
 线程/diff/终端/评审/PR 面板无带内容的新实拍，沿用第五轮假数据布局。
 
+### 第七轮：截图 QA 后的修复（2026-12-05）
+
+QA 方法：第一次真正截到了复刻的图。用项目里的 `qa/shot.mjs`
+（Node CDP 驱动本机 Chromium，绕过 WebGL 策略与本地网络拦截），
+以 `file://` 打开单文件预览 `codex-ui-preview-widget.html`
+（走 http://127.0.0.1 会被 Chromium 本地网络检查拦截），在
+1440×900 与 1280×800 两个视口下重截 4 个视图各 2 张，共 8 张，
+存于 `qa/round6-fix/`（round6/ 原图未覆盖）。对照的真实截图为
+logged-in-03（Codex 空状态）、06（Chat 首页）、07a/07b（思考档位/
+模型选择器）、08（Work 空状态）、30（Codex 空状态深色）。
+
+修的 5 个问题（全部以真实截图为准）：
+- A. 1440×900 下页面高出 19px（`scrollHeight 919 > innerHeight
+  900`），底部状态栏被裁掉半行字。根因：`#statusBar` 是 `#app`
+  网格的第 5 个子元素，没有 `grid-column` 声明，自动落到第 2 行
+  第 1 列（64px 宽），内容折行到 36–108px 高，撑出 919px。
+  修复：`#app` 加 `grid-template-rows: minmax(0, 1fr) 24px`、
+  高度改回 `100vh`，`#statusBar` 加 `grid-column: 1 / -1`。
+- B. 输入框占位文字压到输入框上边框。根因：textarea 没有
+  class/id，`#composerInput / #chatInput` 等旧 ID 选择器在 React
+  树里从未命中，`padding-top` 实际为 0。修复：textarea 加
+  `className="composer-input"`，CSS 改为 `.composer-input`
+ （`padding: 12px 16px 2px`）；Chat 胶囊内为 `6px 8px`。
+- C. Codex 空状态不应有右侧 Diff 面板（logged-in-03 全新空
+  Codex 没有右侧面板）。修复：`App` 只在 `!showingEmpty` 时渲染
+  `RightPanel`；同时按 03 从空状态去掉用量横幅与 "This computer
+  / Choose project" 行；用量横幅移到有内容的线程视图，固定在输入
+  框下方（logged-in-08 同款底部横幅位置）。
+- D. Chat 首页建议内容不对。去掉副标题与 3 张通用建议卡片，改成
+  logged-in-06 的两行最近任务行（图标+标题），数据取侧边栏
+  Recents 一致的假数据（`CHAT_RECENTS` 前两条）；点行打开对应
+  对话。旧 `CHAT_EMPTY_SUGGESTIONS` 与 7 个 i18n key 已删
+  （en/zh-CN 各 314 → 307，key 集仍一致）。
+- E. Chat 输入框改成单行胶囊（logged-in-06/07a）："+" + 输入框
+  + Medium 档位 + 麦克风 + 蓝色语音按钮，22px 圆角；去掉 Deep
+  Research chip 与模型选择器。只改 Chat，Codex 保持大框形态
+  （logged-in-03）。
+
+验证（2026-12-05，全部通过）：`bun run build:web`（tsc +
+vite）、`bun run test`（Menu 测试 5/5）、`node
+scripts/check-i18n.ts`（en/zh-CN 各 307，key 集一致）、`go vet
+./...`、`go build` 通过；两个预览用 `python3 gen_preview.py`
+重新生成（与当前构建一致；聊天版 localStorage 0 次）。重截 8 张：
+`qa/round6-fix/r7_codex_empty_{1440,1280}.png`、
+`r7_chat_home_{1440,1280}.png`、
+`r7_model_picker_{1440,1280}.png`、
+`r7_codex_thread_{1440,1280}.png`。实测数值：
+
+| 视图 | 1440×900 scrollHeight/innerHeight | 1280×800 scrollHeight/innerHeight |
+|---|---|---|
+| Codex 空状态 | 900 / 900，无右侧面板、无横幅、无 "This computer" 行，占位文字 padding-top 12px | 800 / 800，同左 |
+| Chat 首页 | 900 / 900，无副标题、无建议卡片，2 行最近任务，胶囊高 47px | 800 / 800，同左 |
+| 模型选择器打开 | 900 / 900，选择器正常打开（GPT-6.2 ✓ / GPT-6 / GPT-5.6 Leaving on December 23） | 800 / 800，同左 |
+| 有内容的 Codex 线程 | 900 / 900，右侧 Diff 面板出现，用量横幅在输入框下方 | 800 / 800，同左 |
+
+仍有差距（诚实清单，不把没拍到的说成已核实）：
+- 04/30 的 Codex 空状态其实有用量横幅与 "This computer /
+  Choose project" 行，03 却没有——横幅出现与否看起来取决于用
+  量状态而非空状态本身。本轮按 03（全新空状态）去掉；横幅保留
+  在线程视图。04/30 的依据未推翻，只说明触发条件未完全确定。
+- 04 里 "Ask for approval" 在输入框内左下角（"+" 旁边），复刻
+  放在输入框下方单独一行，未改。
+- Chat 胶囊高 47px，实拍约 40–44px；Medium 档位在 06 里是浅灰
+  底药丸，复刻是无底色文字按钮；最近任务行图标用指南针/文件单
+  色图标代替实拍的彩色图标（假数据图标选择，未核实）。
+- 1280×800 且右侧面板打开时，Codex 输入框栏里 "GPT-6.2 Sol
+  Light" 标签折成两行（中心列只剩约 500px）；无带面板的线程实
+  拍可对照，未改。
+- Chat 线程输入框按首页同款胶囊处理——没有带内容的 Chat 线程
+  实拍，该形态是推断而非核实。
+- 深色主题本轮未重截；Work 空状态、设置页其余子页仍沿用第六轮。
+
 ## 来源与未核实清单（第五轮，2026-12-04 夜）
 
 来源（拆解在旁聊完成，本仓库只复用其结论）：

@@ -1,11 +1,32 @@
-/* Codex empty state (logged-in-03/04/30): centred "What should we build?",
-   usage banner, "This computer / Choose project" row, "Do anything"
-   composer, "Ask for approval" chip. The four suggestion tiles of the
-   old independent Codex app are gone — the real empty state has none. */
+/* Codex empty state (logged-in-03): centred "What should we build?",
+   "Do anything" composer, "Ask for approval" chip. Round 7 removed the
+   usage banner and the "This computer / Choose project" row — 03 (fresh
+   empty state) has neither; the banner now lives in the thread view
+   (CodexView), per 07a/08. The four suggestion tiles of the old
+   independent Codex app are gone — the real empty state has none. */
 import { useApp } from "../store";
 import { Composer } from "./Composer";
 import { IconPlus, IconSparkle } from "./Icons";
 import type { VoiceLang } from "../store";
+
+/* Shared usage-exhausted banner (logged-in-04/08/30): used by the Codex
+   thread view and the Work view, not by the empty state. */
+export function UsageBanner() {
+  const s = useApp();
+  return (
+    <div className="usage-banner">
+      <span className="ub-ico"><IconSparkle size={16} /></span>
+      <span>
+        <span className="ub-title">{s.t("banner.usageOut")}</span><br />
+        {s.t("banner.usageOutSub")}
+      </span>
+      <span className="ub-actions">
+        <button className="btn">{s.t("banner.resetUsage")}</button>
+        <button className="btn upgrade">✦ {s.t("banner.upgrade")}</button>
+      </span>
+    </div>
+  );
+}
 
 export function CodexEmpty() {
   const s = useApp();
@@ -23,21 +44,6 @@ export function CodexEmpty() {
         <h1>{s.t("empty.title")}</h1>
       </div>
       <div style={{ flex: "none", padding: "0 20px 10px" }}>
-        <div className="usage-banner">
-          <span className="ub-ico"><IconSparkle size={16} /></span>
-          <span>
-            <span className="ub-title">{s.t("banner.usageOut")}</span><br />
-            {s.t("banner.usageOutSub")}
-          </span>
-          <span className="ub-actions">
-            <button className="btn">{s.t("banner.resetUsage")}</button>
-            <button className="btn upgrade">✦ {s.t("banner.upgrade")}</button>
-          </span>
-        </div>
-        <div className="empty-context-row">
-          <span className="ec-item">▣ {s.t("empty.thisComputer")}</span>
-          <span className="ec-item dim">▢ {s.t("empty.chooseProject")}</span>
-        </div>
         <Composer
           variant="codex"
           placeholder={s.t("empty.doAnything")}

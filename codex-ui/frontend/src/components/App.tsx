@@ -45,8 +45,12 @@ function Shell() {
     <CodexView />
   );
 
+  /* Round 7 (logged-in-03): the fresh empty Codex state has no right
+     panel — Diff/Terminal/Review/PR only appear once a thread with
+     changes is open. */
+  const showPanel = s.app === "codex" && s.panelOpen && !s.showingEmpty;
   const cls = [
-    s.app === "codex" && s.panelOpen ? "" : "no-panel",
+    showPanel ? "" : "no-panel",
     s.sidebarCollapsed ? "side-collapsed" : ""
   ].filter(Boolean).join(" ");
 
@@ -55,7 +59,7 @@ function Shell() {
       <IconRail />
       <Sidebar />
       {centre}
-      {s.app === "codex" && s.panelOpen ? <RightPanel /> : null}
+      {showPanel ? <RightPanel /> : null}
       <StatusBar />
       {s.paletteOpen ? <CommandPalette /> : null}
       {s.customizeOpen ? <CustomizeDialog /> : null}

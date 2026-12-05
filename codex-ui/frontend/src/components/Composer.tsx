@@ -1,18 +1,18 @@
 /* Composer: one component, three variants (chat / work / codex).
-   - Chat: attach / image / voice (mic, zh+en menu) / Deep Research chip,
-     "Medium" thinking-effort pill (slider popover, logged-in-07a), model
-     picker (logged-in-07b), blue voice button when empty, blue send
-     button when there is text (logged-in-07a/08/30).
+   - Chat: single-line capsule (logged-in-06/07a) — "+" / input /
+     "Medium" thinking-effort pill (slider popover, logged-in-07a) /
+     mic (zh+en menu) / blue voice button when empty, blue send button
+     when there is text. No Deep Research chip, no model picker.
    - Work: attach / use-desktop-apps, model picker.
-   - Codex: attach / image / dictate (mic, zh+en menu), model picker,
-     effort + sandbox selects.
+   - Codex: big box (logged-in-03/04/30) — attach / image / dictate
+     (mic, zh+en menu), model picker, effort + sandbox selects.
    Voice is Chinese + English only (user scope, 2026-12-05). */
 import { useState } from "react";
 import { useApp, type BaseModel, type VoiceLang } from "../store";
 import { MODEL_LABELS, VOICE_LANGS } from "../data/mock";
 import { ModelPicker } from "./ModelPicker";
 import { Popover } from "./Menu";
-import { IconApps, IconAttach, IconImage, IconMic, IconSend, IconVoice } from "./Icons";
+import { IconApps, IconAttach, IconImage, IconMic, IconPlus, IconSend, IconVoice } from "./Icons";
 
 const EFFORTS = ["Low", "Medium", "High", "Max"];
 
@@ -108,14 +108,53 @@ export function Composer({
     }
   };
 
-  const pickChatModel = (m: BaseModel) => s.setChatModel(m);
   const pickCodexModel = (m: BaseModel) => s.setCodexModel(MODEL_LABELS[m].codex);
   const pickWorkModel = (m: BaseModel) => s.setWorkModel(MODEL_LABELS[m].work);
+
+  /* Round 7 — Chat is a single-line capsule (logged-in-06/07a): "+" +
+     input + Medium pill + mic + blue voice button in one row. No Deep
+     Research chip, no model picker in the capsule. Codex keeps the big
+     box (logged-in-03), Work keeps its own layout. */
+  if (variant === "chat") {
+    return (
+      <div className="composer-box composer-capsule">
+        <button className="tool-btn" title={s.t("comp.attachFile")} onClick={() => onTool?.("attach")}>
+          <IconPlus />
+        </button>
+        <textarea
+          rows={1}
+          className="composer-input"
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={onKeyDown}
+        />
+        <div className="composer-controls">
+          <EffortPill />
+          <VoiceMenuButton onVoice={onVoice} />
+          {hasText ? (
+            <button className="send-btn blue" onClick={send} title={s.t("comp.send")}>
+              <IconSend />
+            </button>
+          ) : (
+            <button
+              className="voice-btn-blue"
+              title={s.t("comp.voice")}
+              onClick={() => onVoice(s.voiceLang)}
+            >
+              <IconVoice size={15} />
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="composer-box">
       <textarea
         rows={2}
+        className="composer-input"
         placeholder={placeholder}
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -138,21 +177,8 @@ export function Composer({
           ) : (
             <VoiceMenuButton onVoice={onVoice} />
           )}
-          {variant === "chat" ? (
-            <button
-              className={"chip chip-btn" + (s.deepResearchOn ? " on" : "")}
-              onClick={s.toggleDeepResearch}
-              title={s.t("comp.deepResearch")}
-            >
-              {s.deepResearchOn ? s.t("comp.deepResearchOn") : s.t("comp.deepResearch")}
-            </button>
-          ) : null}
         </div>
         <div className="composer-controls">
-          {variant === "chat" ? <EffortPill /> : null}
-          {variant === "chat" ? (
-            <ModelPicker value={s.chatModel} label={MODEL_LABELS[s.chatModel].chat} onPick={pickChatModel} />
-          ) : null}
           {variant === "work" ? (
             <ModelPicker
               value={s.workModel === "GPT-6.1 Sol Light" ? null : (s.workModel as BaseModel)}

@@ -114,11 +114,8 @@ export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
   }
 ];
 
-export const CHAT_EMPTY_SUGGESTIONS: { t: string; d: string; p: string }[] = [
-  { t: "home.sugg1t", d: "home.sugg1d", p: "Compare GPT-6.2 and GPT-6 for a coding agent, with a table." },
-  { t: "home.sugg2t", d: "home.sugg2d", p: "Research the top AI coding assistants for Q4 and draft a brief." },
-  { t: "home.sugg3t", d: "home.sugg3d", p: "Explain how the shared ChatGPT and Codex token quota works since December." }
-];
+/* NOTE (round 7): the old Chat-home suggestion cards were removed —
+   logged-in-06 shows two recent-task rows instead (CHAT_RECENTS above). */
 
 /* ================= Work view ================= */
 export interface WorkDeliverable {
