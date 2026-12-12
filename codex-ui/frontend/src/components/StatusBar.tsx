@@ -14,25 +14,25 @@ export function StatusBar() {
           </span>
           <span id="sbBranch">{th.branch}</span>
           <span className="status-sep">·</span>
-          <span id="sbMode">{s.execMode}</span>
+          <span id="sbMode">{s.execMode === "Local" ? s.t("status.local") : s.execMode}</span>
           <span className="status-sep">·</span>
-          <span id="sbSandbox">{s.sandbox}</span>
+          <span id="sbSandbox">{s.sandbox === "Full access" ? s.t("status.fullAccess") : s.sandbox}</span>
         </span>
         <span className="status-right">
           <span id="sbTokens">{th.tokens}</span>
           <span className="status-sep">·</span>
-          <span id="sbQuota">Quota left: 38% · resets 6:31 PM</span>
+          <span id="sbQuota">{s.t("status.quotaReset")}</span>
         </span>
       </footer>
     );
   }
   const label = s.view === "work"
-    ? "Work · GPT-6.1 Sol Light"
+    ? `${s.t("status.work")} · GPT-6.1 Sol Light`
     : s.view === "chat"
-      ? "Chat · GPT-6.2"
+      ? `${s.t("status.chat")} · GPT-6.2`
       : s.view === "settings"
-        ? "Settings"
-        : "Space & tools";
+        ? s.t("misc.settings")
+        : s.t("status.spaceTools");
   return (
     <footer id="statusBar">
       <span className="status-item">
@@ -41,7 +41,7 @@ export function StatusBar() {
         <span>{label}</span>
       </span>
       <span className="status-right">
-        <span>Quota left: 38% · resets 6:31 PM</span>
+        <span>{s.t("status.quotaReset")}</span>
       </span>
     </footer>
   );

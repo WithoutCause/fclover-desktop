@@ -596,15 +596,19 @@ export const SETTINGS_NAV: { group: "settings.profile" | "settings.account" | "s
   }
 ];
 
-/* Keyboard shortcuts page (logged-in-21 + File menu, logged-in-12). */
-export const SHORTCUTS: { labelKey: I18nKey; keys: string }[] = [
-  { labelKey: "nav.newChat", keys: "Ctrl+N" },
-  { labelKey: "set.newTempChat", keys: "Ctrl+Shift+N" },
-  { labelKey: "set.newWindow", keys: "" },
-  { labelKey: "set.openFolder", keys: "Ctrl+O" },
-  { labelKey: "set.close", keys: "Ctrl+W" },
-  { labelKey: "misc.settings", keys: "Ctrl+," },
-  { labelKey: "set.quit", keys: "Ctrl+Q" }
+/* Keyboard shortcuts page (logged-in-21 + File menu, logged-in-12).
+   Round 11: category pills now filter. The category names are verified
+   (logged-in-21); the assignment of these 7 captured shortcuts to
+   categories is replica mock data and is declared unverified in the
+   README — the real per-category lists were not captured. */
+export const SHORTCUTS: { labelKey: I18nKey; keys: string; category: I18nKey }[] = [
+  { labelKey: "nav.newChat", keys: "Ctrl+N", category: "set.scChat" },
+  { labelKey: "set.newTempChat", keys: "Ctrl+Shift+N", category: "set.scChat" },
+  { labelKey: "set.newWindow", keys: "", category: "set.scNav" },
+  { labelKey: "set.openFolder", keys: "Ctrl+O", category: "set.scNav" },
+  { labelKey: "set.close", keys: "Ctrl+W", category: "set.scNav" },
+  { labelKey: "misc.settings", keys: "Ctrl+,", category: "set.scOther" },
+  { labelKey: "set.quit", keys: "Ctrl+Q", category: "set.scOther" }
 ];
 
 export const SHORTCUT_CATEGORIES: I18nKey[] = [

@@ -26,6 +26,10 @@ export function CommandPalette() {
   const s = useApp();
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  /* Round 10 (VM): the palette opens with the first row selected
+     ("New chat" is highlighted #282828 in dark) and arrow keys move
+     the selection; Enter runs it. */
+  const [sel, setSel] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   /* Round 9 (Mac): Files / Text tabs and the Recent files + Your dot
      sections exist only in Codex mode — the Chat palette has five
@@ -130,6 +134,31 @@ export function CommandPalette() {
   const showSpace = filter === "all" || filter === "space";
   const showRecent = isCodex && (filter === "all" || filter === "files");
   const showDot = isCodex && filter === "all" && (!query || "dot".includes(query));
+  /* Flat list of the rows actually rendered, in order, for the
+     selection state and keyboard navigation. */
+  const visActions = showActions ? actions : [];
+  const visChats = showChats ? chats : [];
+  const visSpace = showSpace ? space : [];
+  const visRecent = showRecent ? recentFiles : [];
+  const visDot = showDot ? [{ id: "dot", run: () => s.showSimple("dots") }] : [];
+  const items: { id: string; run: () => void }[] = [
+    ...visActions,
+    ...visChats,
+    ...visSpace,
+    ...visRecent.map((f) => ({ id: "rf-" + f.title, run: f.run })),
+    ...visDot
+  ];
+  const selIdx = items.length ? Math.min(sel, items.length - 1) : 0;
+  useEffect(() => { setSel(0); }, [q, filter, isCodex]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); setSel((v) => (items.length ? Math.min(v + 1, items.length - 1) : 0)); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setSel((v) => Math.max(v - 1, 0)); }
+      else if (e.key === "Enter" && items.length) { const it = items[selIdx]; if (it) runAndClose(it.run); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
 
   return (
     <div className="palette-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
@@ -148,8 +177,8 @@ export function CommandPalette() {
           {showActions && actions.length > 0 ? (
             <div>
               <div className="palette-sec">{s.t("cmd.quickActions")}</div>
-              {actions.map((a) => (
-                <button key={a.id} className="palette-item" onClick={() => runAndClose(a.run)}>
+              {actions.map((a, i) => (
+                <button key={a.id} className={"palette-item" + (i === selIdx ? " active" : "")} onMouseEnter={() => setSel(i)} onClick={() => runAndClose(a.run)}>
                   <span>{a.label}</span><span className="kbd">{a.keys}</span>
                 </button>
               ))}
@@ -158,8 +187,8 @@ export function CommandPalette() {
           {showChats && chats.length > 0 ? (
             <div>
               <div className="palette-sec">{s.t("cmd.chats")}</div>
-              {chats.map((c) => (
-                <button key={c.id} className="palette-item" onClick={() => runAndClose(c.run)}>
+              {chats.map((c, i) => (
+                <button key={c.id} className={"palette-item" + (visActions.length + i === selIdx ? " active" : "")} onMouseEnter={() => setSel(visActions.length + i)} onClick={() => runAndClose(c.run)}>
                   <span className="p-radio" aria-hidden="true" />
                   <span>{c.label}</span>
                   {c.sub ? <span className="palette-sub">{c.sub}</span> : null}
@@ -170,8 +199,8 @@ export function CommandPalette() {
           {showSpace && space.length > 0 ? (
             <div>
               <div className="palette-sec">{s.t("cmd.space")}</div>
-              {space.map((f) => (
-                <button key={f.id} className="palette-item" onClick={() => runAndClose(f.run)}>
+              {space.map((f, i) => (
+                <button key={f.id} className={"palette-item" + (visActions.length + visChats.length + i === selIdx ? " active" : "")} onMouseEnter={() => setSel(visActions.length + visChats.length + i)} onClick={() => runAndClose(f.run)}>
                   <span className="p-ico"><IconFile size={14} /></span>
                   <span>{f.title}</span>
                 </button>
@@ -181,8 +210,8 @@ export function CommandPalette() {
           {showRecent && recentFiles.length > 0 ? (
             <div>
               <div className="palette-sec">{s.t("cmd.recentFiles")}</div>
-              {recentFiles.map((f) => (
-                <button key={f.title} className="palette-item" onClick={() => runAndClose(f.run)}>
+              {recentFiles.map((f, i) => (
+                <button key={f.title} className={"palette-item" + (visActions.length + visChats.length + visSpace.length + i === selIdx ? " active" : "")} onMouseEnter={() => setSel(visActions.length + visChats.length + visSpace.length + i)} onClick={() => runAndClose(f.run)}>
                   <span className="p-ico"><IconFile size={14} /></span>
                   <span>{f.title}</span>
                   {f.path ? <span className="palette-sub">{f.path}</span> : null}
@@ -195,7 +224,7 @@ export function CommandPalette() {
           {showDot ? (
             <div>
               <div className="palette-sec">{s.t("cmd.yourDot")}</div>
-              <button className="palette-item" onClick={() => runAndClose(() => s.showSimple("dots"))}>
+              <button className={"palette-item" + (items.length - 1 === selIdx ? " active" : "")} onMouseEnter={() => setSel(items.length - 1)} onClick={() => runAndClose(() => s.showSimple("dots"))}>
                 <span>dot</span>
               </button>
             </div>

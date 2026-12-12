@@ -100,7 +100,7 @@ export function ModelPicker({
           <span>{label}</span><span> ▾</span>
         </button>
         {anchor ? (
-          <Popover key={level} anchor={anchor} onClose={close} className="mini-menu model-pop">
+          <Popover key={level} anchor={anchor} onClose={close} className={"mini-menu model-pop model-pop-" + level}>
             {level === "menu" ? (
               <>
                 <button
@@ -150,24 +150,25 @@ export function ModelPicker({
                 ))}
               </div>
             ) : (
-              <>
-                <div className="menu-label model-list-head">
-                  <button className="menu-back" onClick={() => setLevel("menu")} aria-label={s.t("picker.back")}>‹</button>
-                  {s.t("picker.effort")}
-                </div>
-                <div className="effort-pop-in">
-                  <EffortSliderPanel
-                    effort={s.codexEffort}
-                    onEffort={(e) => s.setCodexEffort(e)}
-                    modelName={s.codexModel === "Default" ? CODEX_DEFAULT_RESOLVED.model : s.codexModel}
-                    onModelClick={() => setLevel("models")}
-                    /* Reset target is unverified (the button was not
-                       clicked on the Mac); it restores the account's
-                       observed default effort, High. */
-                    onReset={() => s.setCodexEffort("High")}
-                  />
-                </div>
-              </>
+              /* No header row here (unlike the models level): the real
+                 effort panel opens directly with the sparkle + tier +
+                 reset row (Mac mac_model_picker_effort.jpg, VM
+                 vm_model_picker_effort_dark.png). Back navigation is
+                 the "{model} ›" link to the models level, whose "‹"
+                 returns to the menu; the Popover also closes on
+                 outside mousedown / Esc, so there is no dead end. */
+              <div className="effort-pop-in">
+                <EffortSliderPanel
+                  effort={s.codexEffort}
+                  onEffort={(e) => s.setCodexEffort(e)}
+                  modelName={s.codexModel === "Default" ? CODEX_DEFAULT_RESOLVED.model : s.codexModel}
+                  onModelClick={() => setLevel("models")}
+                  /* Reset target is unverified (the button was not
+                     clicked on the Mac); it restores the account's
+                     observed default effort, High. */
+                  onReset={() => s.setCodexEffort("High")}
+                />
+              </div>
             )}
           </Popover>
         ) : null}

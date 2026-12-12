@@ -1,5 +1,7 @@
 /* Settings (guide §15, logged-in-13..27, 31..43, 46).
-   Full nav: 27 pages in Account / App / Data & Privacy groups.
+   Full nav: 30 entries in 5 groups (round 9 Mac nav; the round-6
+   "27 subpages" count is stale — profile and account are separate
+   entries routing to the same page body).
    Verified content is used for Appearance (color mode, theme, accent,
    background/foreground values), General (language zh-CN/en), Voice
    (language zh/en only), Account (profile values from logged-in-13),
@@ -14,6 +16,11 @@ import { ACCOUNT_PROFILE, SETTINGS_NAV, SHORTCUTS, SHORTCUT_CATEGORIES, VOICE_LA
 import type { SettingsPageId } from "../data/mock";
 import { IconSearch } from "./Icons";
 
+/* Round 11: toggle/select initial states are mock defaults unless the
+   page comment cites a screenshot/guide value (General, Voice,
+   Configuration and Appearance were Mac/guide-verified; Notifications
+   desktop toggles and Git select defaults were not). Declared in the
+   README unverified list — do not present them as captured state. */
 function Toggle({ initial = false, label }: { initial?: boolean; label: string }) {
   const [on, setOn] = useState(initial);
   return (
@@ -156,7 +163,7 @@ function AppearancePage() {
             {(["system", "light", "dark"] as const).map((m) => (
               <button
                 key={m}
-                className={"color-mode-card" + (s.themeMode === m ? " selected" : "")}
+                className={"color-mode-card cm-" + m + (s.themeMode === m ? " selected" : "")}
                 onClick={() => s.setThemeMode(m)}
                 title={s.t(m === "system" ? "set.system" : m === "light" ? "set.light" : "set.dark")}
               >
@@ -173,7 +180,7 @@ function AppearancePage() {
       <Row
         label={s.t("set.accent")}
         sub={s.t("set.accentSub")}
-        control={<span className="set-value-chip"><span className="swatch" style={{ background: "#3a83f7" }} />Blue</span>}
+        control={<span className="set-value-chip"><span className="swatch" style={{ background: "#3a83f7" }} />{s.t("set.accentBlue")}</span>}
       />
       <Row
         label={s.t("set.background")}
@@ -185,7 +192,7 @@ function AppearancePage() {
         sub={s.t("set.foregroundSub")}
         value={<span className="set-value-chip">{dark ? "#FFFFFF" : "#1A1C1F"}</span>}
       />
-      <Row label={s.t("set.font")} sub={s.t("set.fontSub")} value="System" />
+      <Row label={s.t("set.font")} sub={s.t("set.fontSub")} value={s.t("set.system")} />
       <button className="set-link">{s.t("set.advanced")} ›</button>
       {/* Round 9 (Mac mac_settings_appearance.jpg): 重置为默认设置 sits
           at the bottom of the page. */}
@@ -208,11 +215,12 @@ function NotificationsPage() {
       <Row label={s.t("set.permission")} control={<Toggle initial label={s.t("set.permission")} />} />
       <Row label={s.t("set.question")} control={<Toggle initial label={s.t("set.question")} />} />
       <Row label={s.t("set.dot")} control={<Toggle label={s.t("set.dot")} />} />
-      <Row label={s.t("set.notifSound")} value="Default" />
+      <Row label={s.t("set.notifSound")} value={s.t("set.notifSoundDefault")} />
       <div className="set-section"><h3>{s.t("set.chatgptNotifs")}</h3></div>
-      <Row label="Codex" control={<Toggle initial label="Codex" />} />
-      <Row label={s.t("nav.dots")} control={<Toggle initial label={s.t("nav.dots")} />} />
-      <Row label="Push" control={<Toggle initial label="Push" />} />
+      {/* Round 11 (logged-in-16): Codex and dots rows show Push as the
+          value; there is no separate Push toggle row. */}
+      <Row label="Codex" value={s.t("set.push")} />
+      <Row label={s.t("nav.dots")} value={s.t("set.push")} />
     </div>
   );
 }
@@ -263,6 +271,7 @@ function VoicePage() {
 function ShortcutsPage() {
   const s = useApp();
   const [cat, setCat] = useState<I18nKey>("set.scAll");
+  const shown = SHORTCUTS.filter((sc) => cat === "set.scAll" || sc.category === cat);
   return (
     <div className="set-inner">
       <h1>{s.t("set.shortcuts")}</h1>
@@ -275,12 +284,14 @@ function ShortcutsPage() {
       </div>
       <table className="set-kbd-table">
         <tbody>
-          {SHORTCUTS.map((sc) => (
+          {shown.length ? shown.map((sc) => (
             <tr key={sc.labelKey}>
               <td>{s.t(sc.labelKey)}</td>
               <td><span className="kbd">{sc.keys}</span></td>
             </tr>
-          ))}
+          )) : (
+            <tr><td>{s.t("set.scEmpty")}</td><td /></tr>
+          )}
         </tbody>
       </table>
     </div>

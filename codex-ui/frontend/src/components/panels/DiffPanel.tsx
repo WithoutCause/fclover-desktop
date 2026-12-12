@@ -31,7 +31,13 @@ function DiffLines({ lines, startOld, startNew }: {
 export function DiffPanel() {
   const s = useApp();
   const th = s.currentThread;
-  const n = th.diffFiles.length;
+  /* Round 11: the detail header must agree with the thread's inline
+     diff summary (vk-report: 21 files, +831 -44) even though only the
+     3 captured file names are listed; the rest are noted as uncaptured. */
+  const summaryMsg = th.messages.find((m) => m.role === "diffSummary");
+  const summary = summaryMsg?.role === "diffSummary" ? summaryMsg : undefined;
+  const n = summary ? summary.totalFiles : th.diffFiles.length;
+  const hidden = summary ? summary.hidden : Math.max(0, n - th.diffFiles.length);
   return (
     <>
       <div className="panel-subtabs" id="diffSubtabs">
@@ -55,6 +61,7 @@ export function DiffPanel() {
                 <span className="chg"><span className="a">+{f.add}</span> <span className="d">−{f.del}</span></span>
               </div>
             ))}
+            {hidden > 0 ? <p className="empty-note">{s.t("thread.moreFilesNote", { count: String(hidden) })}</p> : null}
             {th.messages.filter((m) => m.role === "diff").map((m) => m.role === "diff" ? (
               <div key={m.id} className="diff-hunk">
                 <div className="diff-file"><span className="file-ico"><IconFile /></span>{m.file}</div>

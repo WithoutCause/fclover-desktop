@@ -28,7 +28,7 @@ export function IconRail() {
   const avatarMenu = (
     <Popover anchor={menu?.kind === "avatar" ? menu.anchor : null} onClose={close}>
       <div style={{ padding: "6px 10px 4px", display: "flex", gap: 8, alignItems: "center" }}>
-        <span style={{ width: 28, height: 28, borderRadius: "50%", background: "#3a83f7", color: "#fff", display: "grid", placeContent: "center", fontSize: 13, fontWeight: 600 }}>无</span>
+        <span style={{ width: 28, height: 28, borderRadius: "50%", background: "var(--account-avatar-bg)", color: "#fff", display: "grid", placeContent: "center", fontSize: 13, fontWeight: 600 }}>无</span>
         <span>
           <span style={{ display: "block", fontSize: 14, fontWeight: 500 }}>{ACCOUNT_PROFILE.displayName}</span>
           <span style={{ display: "block", fontSize: 12, color: "var(--text-3)" }}>{ACCOUNT_PROFILE.plan}</span>
